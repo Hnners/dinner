@@ -1,0 +1,89 @@
+# D.I.N.N.E.R. – Dishes, Ingredients, Nightly Nosh & Easy Recipes
+
+Plan the week's meals, keep your recipes, and get a shopping list that writes itself.
+
+## Recipes
+
+Type or paste the ingredients **one per line**, the way you'd write them down:
+
+```
+500g beef mince
+2 onions, finely chopped
+2 x 400g tins chopped tomatoes
+1½ tbsp olive oil
+# Topping
+1kg potatoes
+```
+
+A line starting with `#` (or ending with `:`) is a heading. As you type, the panel underneath shows
+how the shopping list will read each line, so you can spot anything it has misunderstood.
+
+On a recipe, **–** and **+** change the servings and scale the ingredients. Amounts written into the
+method aren't changed.
+
+**Start cooking** opens a large-text view. Tap ingredients and steps to cross them off. The screen
+stays on where the browser allows it; many only do over HTTPS.
+
+## Plan
+
+Press **+ Add** on a day and pick a recipe, or type anything (*Leftovers*, *Takeaway*, *At Mum's*).
+Press a meal to change its day, servings or note, or to remove it. With a mouse you can also drag
+meals between days, and drag recipes onto days from the strip underneath.
+
+## Shopping
+
+The list is worked out from the week's plan, scaled to the servings you chose. The same ingredient
+in several recipes is added together, and everything is grouped by aisle.
+
+- Tick things as they go in the trolley. Two people can use the list at once; it refreshes every
+  few seconds.
+- If the plan changes and you need **more** of something you've ticked, it comes back on the list.
+- Press **⋮** on an item to move it to another aisle (remembered from then on), or to say you've
+  **already got it** this week or have **always got it in**. Those items sit under *Already in the
+  cupboard*. Salt and pepper start there.
+- Extras you add yourself carry over to the next week until they're ticked.
+
+Ingredients only add together when they're called the same thing: *onions* and *1 large onion* do,
+*spring onions* don't. Different kinds of amount are listed side by side, such as *200g + 1 tin*.
+
+## Configuration
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `week_starts` | `monday` | First day of the week. Set it to your shopping day so each list covers one shop. |
+| `default_servings` | 2 | Servings used when you plan a meal |
+| `publish_sensors` | true | Publish the sensors below to Home Assistant |
+| `max_upload_mb` | 25 | Largest photo accepted |
+| `photo_max_px` | 2048 | Photos are shrunk to fit this size |
+
+Changing `week_starts` later clears the ticks on the current list.
+
+## Sensors
+
+| Sensor | State | Attributes |
+| --- | --- | --- |
+| `sensor.dinner_tonight` | Tonight's dinner, or `Nothing planned` | `planned`, `tomorrow`, `week`, and for a recipe `servings`, `prep_minutes`, `cook_minutes`, `total_minutes`, `ingredients`, `note` |
+| `sensor.dinner_shopping_list` | Number of things left to get | `items` |
+
+For example, a reminder in the afternoon:
+
+```yaml
+alias: What's for dinner
+triggers:
+  - trigger: time
+    at: "16:00:00"
+conditions:
+  - condition: state
+    entity_id: sensor.dinner_tonight
+    attribute: planned
+    state: true
+actions:
+  - action: notify.notify
+    data:
+      message: "Tonight: {{ states('sensor.dinner_tonight') }}. {{ state_attr('sensor.dinner_tonight', 'note') or '' }}"
+```
+
+## Your data
+
+Everything is stored in the add-on's `/data`, so it's included in Home Assistant backups.
+Uninstalling the add-on deletes it.

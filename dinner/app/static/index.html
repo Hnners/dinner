@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>D.I.N.N.E.R.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Work+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="static/style.css?v={{VERSION}}">
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <a class="brand" href="#plan" aria-label="D.I.N.N.E.R. meal plan">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17h18M5 17a7 7 0 0 1 14 0M12 10V7M10.5 7h3M4 20h16"/></svg>
+      </span>
+      <span class="brand-text">
+        <span class="brand-name">D.I.N.N.E.R.</span>
+        <span class="brand-sub">DISHES, INGREDIENTS, NIGHTLY NOSH &amp; EASY RECIPES</span>
+      </span>
+    </a>
+    <nav class="tabs" aria-label="Views">
+      <a href="#plan" data-tab="plan">Plan</a>
+      <a href="#recipes" data-tab="recipes">Recipes</a>
+      <a href="#shopping" data-tab="shopping">Shopping</a>
+    </nav>
+  </header>
+  <main id="view"></main>
+  <footer class="foot"><span id="foot-info"></span></footer>
+</div>
+<dialog id="modal" aria-labelledby="modal-title">
+  <form method="dialog" id="modal-form" novalidate>
+    <header class="modal-head">
+      <h2 id="modal-title"></h2>
+      <button type="button" class="icon-btn" data-action="close-modal" aria-label="Close">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </header>
+    <div class="modal-body" id="modal-body"></div>
+    <footer class="modal-foot" id="modal-foot"></footer>
+  </form>
+</dialog>
+<dialog id="lightbox" aria-label="Photo">
+  <img id="lightbox-img" alt="">
+  <button type="button" class="icon-btn lb-close" data-action="close-lightbox" aria-label="Close photo">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  </button>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="static/app.js?v={{VERSION}}"></script>
+</body>
+</html>

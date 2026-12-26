@@ -1,0 +1,29 @@
+name: D.I.N.N.E.R.
+version: "0.1.0"
+slug: dinner
+description: Dishes, Ingredients, Nightly Nosh & Easy Recipes – plan the week's meals, keep your recipes and get a shopping list that writes itself.
+url: https://github.com/Hnners/dinner
+arch:
+  - amd64
+  - aarch64
+init: true
+startup: application
+boot: auto
+ingress: true
+ingress_port: 8099
+panel_icon: mdi:silverware-fork-knife
+panel_title: D.I.N.N.E.R.
+panel_admin: false
+homeassistant_api: true
+options:
+  week_starts: monday
+  default_servings: 2
+  publish_sensors: true
+  max_upload_mb: 25
+  photo_max_px: 2048
+schema:
+  week_starts: list(monday|tuesday|wednesday|thursday|friday|saturday|sunday)
+  default_servings: int(1,20)
+  publish_sensors: bool
+  max_upload_mb: int(1,200)
+  photo_max_px: int(640,6000)
