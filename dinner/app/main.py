@@ -5,6 +5,7 @@ import io
 import json
 import logging
 import os
+import random
 import re
 import uuid
 from contextlib import asynccontextmanager
@@ -24,7 +25,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 logging.getLogger("httpx").setLevel(logging.WARNING)
 log = logging.getLogger("dinner")
 
-VERSION = "0.3.0"
+VERSION = "0.4.0"
 HERE = os.path.dirname(__file__)
 
 
@@ -425,6 +426,40 @@ async def update_plan(entry_id: int, body: PlanIn):
         con.execute("UPDATE plan SET date=?, slot=?, recipe_id=?, title=?, servings=?, note=? WHERE id=?",
                     (*_plan_values(con, body), entry_id))
     return {"ok": True}
+
+
+class RandomIn(BaseModel):
+    date: date
+    replace: Optional[int] = None  # a dinner already on the plan, to roll again
+
+
+@app.post("/api/plan/random")
+async def random_dinner(body: RandomIn):
+    """Pick a dinner at random, from recipes marked Meal (or with no type) that aren't on that week's plan."""
+    start = week_of(body.date)
+    with db.connect() as con:
+        recipes = decorate(con, db.rows(con, "SELECT id, name, prep_min, cook_min FROM recipes"))
+        used = {e["recipe_id"] for e in plan_between(con, start, start + timedelta(days=6))}
+        types = {t.lower() for t in TYPES}
+        dinners = []
+        for r in recipes:
+            has = {t.lower() for t in r["tags"]} & types
+            if not has or "meal" in has:
+                dinners.append(r)
+        if not dinners:
+            raise HTTPException(409, "There are no dinner recipes to pick from yet")
+        left = [r for r in dinners if r["id"] not in used]
+        if not left:
+            raise HTTPException(409, "All your dinner recipes are already on this week's plan")
+        pick = random.choice(left)
+        if body.replace:
+            need(db.row(con, "SELECT id FROM plan WHERE id=?", (body.replace,)), "That's no longer on the plan")
+            con.execute("UPDATE plan SET recipe_id=?, title='', note='' WHERE id=?", (pick["id"], body.replace))
+            entry = body.replace
+        else:
+            entry = con.execute("INSERT INTO plan(date, slot, recipe_id, servings) VALUES(?,'dinner',?,?)",
+                                (body.date.isoformat(), pick["id"], options()["default_servings"])).lastrowid
+    return {"id": entry, "recipe_id": pick["id"], "name": pick["name"]}
 
 
 class MoveIn(BaseModel):

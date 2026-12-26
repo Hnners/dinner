@@ -21,8 +21,8 @@ how the shopping list will read each line, so you can spot anything it has misun
 ### Types and tags
 
 Tap one or more types on a recipe (*Meal*, *Dessert*, *Snack*…) and add any tags of your own, separated
-by commas. Both appear as filters on the Recipes page once a recipe uses them. **Surprise me** on the
-plan only picks recipes marked *Meal*, or with no type.
+by commas. Both appear as filters on the Recipes page once a recipe uses them. The random dinner
+button on the plan only picks recipes marked *Meal*, or with no type.
 
 ### Importing
 
@@ -47,6 +47,9 @@ stays on where the browser allows it; many only do over HTTPS.
 Press **+ Add** on a day and pick a recipe, or type anything (*Leftovers*, *Takeaway*, *At Mum's*).
 Press a meal to change its day, servings or note, or to remove it. With a mouse you can also drag
 meals between days, and drag recipes onto days from the strip underneath.
+
+Can't decide? Press the **dice** on a day with no dinner and it picks a recipe at random, skipping
+anything already on that week's plan. Don't fancy it? Press the meal, then **Pick another**.
 
 ## Shopping
 

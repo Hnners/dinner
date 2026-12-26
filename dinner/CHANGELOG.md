@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0
+
+- Dice button on each day to pick a random dinner that isn't already on that week's plan, and
+  **Pick another** on a planned dinner to roll again. Replaces **Surprise me**.
+
 ## 0.3.0
 
 - One-tap types for recipes: Meal, Dessert, Snack, Breakfast, Side, Baking and Drink. Filter by them

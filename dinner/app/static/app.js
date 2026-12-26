@@ -42,6 +42,7 @@ const ICON = {
   left: 'M15 5l-7 7 7 7', right: 'M9 5l7 7-7 7',
   tick: 'M5 12.5l4.5 4.5L19 7.5',
   dots: 'M12 5h.01M12 12h.01M12 19h.01',
+  dice: 'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01',
   minus: 'M5 12h14', plus: 'M12 5v14M5 12h14', x: 'M6 6l12 12M18 6L6 18',
   cart: 'M3 4h2.5l2 11h10l2-8H6.3M9 20h.01M16 20h.01',
 };
@@ -143,7 +144,7 @@ async function renderPlan(week) {
     : `<section class="tonight" aria-label="Tonight"><div class="tonight-body"><span class="sub">Tonight</span>
         <span class="tonight-name">Nothing planned yet</span>
         <div class="row"><button type="button" class="btn btn-primary" data-action="add-meal" data-date="${S.meta.today}">Choose dinner</button>
-        ${S.recipes.length > 1 ? '<button type="button" class="btn" data-action="surprise">Surprise me</button>' : ''}</div></div></section>`;
+        ${S.recipes.length ? `<button type="button" class="btn" data-action="random" data-date="${S.meta.today}">${icon('dice')} Pick for us</button>` : ''}</div></div></section>`;
   view.innerHTML = `<div class="stack">
     ${banner}
     <div class="section-head">${weekNav('plan', p.week)}
@@ -151,7 +152,8 @@ async function renderPlan(week) {
     <div class="week">${p.days.map((d) => `<section class="day ${d.date === S.meta.today ? 'today' : ''} ${d.date < S.meta.today ? 'past' : ''}" data-day="${d.date}" aria-label="${fmt(d.date, { weekday: 'long', day: 'numeric', month: 'long' })}">
         <div class="day-head"><h2 class="day-name">${fmt(d.date, { weekday: 'short' })}</h2><span class="counts">${fmt(d.date, { day: 'numeric', month: 'short' })}</span></div>
         <div class="day-entries">${d.entries.map(mealHTML).join('')}
-          <button type="button" class="add-meal" data-action="add-meal" data-date="${d.date}" aria-label="Add a meal on ${fmt(d.date, { weekday: 'long' })}">+ Add</button></div>
+          <div class="add-row"><button type="button" class="add-meal" data-action="add-meal" data-date="${d.date}" aria-label="Add a meal on ${fmt(d.date, { weekday: 'long' })}">+ Add</button>
+          ${S.recipes.length && d.date >= S.meta.today && !d.entries.some((e) => e.slot === 'dinner') ? `<button type="button" class="add-meal dice" data-action="random" data-date="${d.date}" title="Pick a random dinner" aria-label="Pick a random dinner for ${fmt(d.date, { weekday: 'long' })}">${icon('dice', 22)}</button>` : ''}</div></div>
       </section>`).join('')}</div>
     ${S.recipes.length ? `<div class="tray-wrap stack" style="gap:8px"><h2 class="sub">Drag a recipe onto a day</h2>
       <div class="tray">${[...S.recipes].sort((a, b) => b.favourite - a.favourite || (a.last_had || '').localeCompare(b.last_had || '')).map((r) => `<div class="tray-item" draggable="true" data-recipe="${r.id}">${icon('dish', 18)}<span>${esc(r.name)}</span></div>`).join('')}</div></div>`
@@ -186,6 +188,18 @@ document.addEventListener('drop', async (e) => {
   } catch (err) { fail(err); }
 });
 
+let rolling = false;
+async function randomDinner(date, replace = null) {
+  if (rolling) return; // a double tap would add two
+  rolling = true;
+  try {
+    const r = await post('plan/random', { date, replace });
+    if ($('#modal').open) closeModal();
+    toast(`${r.name} it is`);
+    await route();
+  } finally { rolling = false; }
+}
+
 function mealModal({ entry = null, date, recipe = null }) {
   const e = entry || { date, slot: 'dinner', recipe_id: recipe?.id || null, title: '', servings: S.meta.default_servings, note: '' };
   let picked = e.recipe_id;
@@ -205,6 +219,7 @@ function mealModal({ entry = null, date, recipe = null }) {
     ${field('Note', `<input id="m-note" value="${esc(e.note)}" autocomplete="off" placeholder="e.g. Get the mince out of the freezer">`)}`;
   openModal(entry ? entry.name : recipe ? `Plan ${recipe.name}` : 'Add a meal', body,
     `${entry ? `<button type="button" class="btn btn-danger" data-act="remove">Remove</button><span class="spacer"></span>` : ''}
+     ${entry?.slot === 'dinner' && S.recipes.length ? `<button type="button" class="btn" data-act="reroll">${icon('dice')} Pick another</button>` : ''}
      ${entry?.recipe_id ? `<a class="btn" href="#recipe/${entry.recipe_id}/${entry.servings}" data-action="close-modal">View recipe</a>` : ''}
      <button type="submit" class="btn btn-primary">${entry ? 'Save' : 'Add to plan'}</button>`, {
       submit: async () => {
@@ -217,6 +232,7 @@ function mealModal({ entry = null, date, recipe = null }) {
         route();
       },
       remove: async () => { await del(`plan/${entry.id}`); closeModal(); toast('Removed'); route(); },
+      reroll: () => randomDinner(entry.date, entry.id),
     });
   if (recipe) return;
   const what = $('#m-what');
@@ -581,16 +597,7 @@ const ACTIONS = {
   'edit-meal': (el) => mealModal({ entry: S.plan.days.flatMap((d) => d.entries).find((e) => e.id === +el.dataset.id) }),
   import: importModal,
   'plan-recipe': () => mealModal({ date: S.meta.today, recipe: S.recipe }),
-  surprise: async () => {
-    // Pick from the half you've gone longest without
-    const meals = S.recipes.filter((r) => !r.tags.some(isType) || r.tags.some((t) => same(t, 'Meal')));
-    if (!meals.length) return toast('No recipes tagged Meal to pick from', true);
-    const pool = meals.sort(SORTS.ages[1]).slice(0, Math.max(2, Math.ceil(meals.length / 2)));
-    const r = pool[Math.floor(Math.random() * pool.length)];
-    await post('plan', { date: S.meta.today, recipe_id: r.id, servings: S.meta.default_servings });
-    toast(`${r.name} it is`);
-    route();
-  },
+  random: (el) => randomDinner(el.dataset.date),
   tag: (el) => { S.find.tag = el.dataset.tag; renderRecipes(); },
   serves: (el) => {
     const n = Math.min(100, Math.max(1, S.recipe.for + +el.dataset.n));

@@ -186,3 +186,26 @@ def test_week_start(monkeypatch, first, want):
 def test_page_is_served(c):
     r = c.get("/")
     assert "{{VERSION}}" not in r.text and main.ASSETS in r.text
+
+
+def test_random_dinner_never_repeats_in_the_week(c):
+    assert c.post("/api/plan/random", json={"date": day(0)}).status_code == 409
+    meals = {recipe(c, "A", "", tags=["meal"]), recipe(c, "B", ""), recipe(c, "C", "", tags=["Snack", "Meal"]), recipe(c, "D", "", tags=["quick"])}
+    recipe(c, "Brownies", "", tags=["dessert"])
+    lunch = recipe(c, "E", "", tags=["Meal"])
+    plan(c, lunch, 6, slot="lunch")
+    got = [c.post("/api/plan/random", json={"date": day(n)}).json() for n in range(4)]
+    assert {g["recipe_id"] for g in got} == meals
+    r = c.post("/api/plan/random", json={"date": day(4)})
+    assert r.status_code == 409 and "already on" in r.json()["detail"]
+    # another week starts afresh
+    assert c.post("/api/plan/random", json={"date": day(7)}).status_code == 200
+
+
+def test_rolling_again_replaces_the_dinner(c):
+    a, b = recipe(c, "A", ""), recipe(c, "B", "")
+    e = plan(c, a, 2, servings=5, note="defrost A")
+    assert c.post("/api/plan/random", json={"date": day(2), "replace": e}).json()["recipe_id"] == b
+    entries = c.get("/api/plan").json()["days"][2]["entries"]
+    assert [(x["name"], x["servings"], x["note"]) for x in entries] == [("B", 5, "")]
+    assert c.post("/api/plan/random", json={"date": day(2), "replace": 999}).status_code == 404
