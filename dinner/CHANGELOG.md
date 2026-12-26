@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0
+
+- Calories and macros are estimated from the ingredients when a recipe has no figures of its own,
+  using a built-in food list. It works offline.
+- **How it's worked out** shows the food and weight used for each ingredient. Press one to correct it,
+  or enter the figures from a packet.
+
 ## 0.5.0
 
 - Calories, protein, carbs and fat per serving. Imports fill them in where the website lists them,

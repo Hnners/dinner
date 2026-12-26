@@ -21,13 +21,13 @@ for _base, _factor, _names in (
         MEASURES[_n] = (_base, _factor)
 
 # Counted units: spelling -> singular
-COUNTS = {"can": "tin", "cans": "tin", "packet": "pack", "packets": "pack", "pkt": "pack", "leaves": "leaf",
+COUNTS = {"can": "tin", "cans": "tin", "packet": "pack", "packets": "pack", "pkt": "pack", "leaves": "leaf", "pouches": "pouch", "glasses": "glass",
           "bunches": "bunch", "pinches": "pinch", "dashes": "dash", "loaves": "loaf"}
 for _n in ("tin jar pack bag ball tub bottle carton pot block sachet punnet bunch handful pinch dash clove slice "
-           "stick sprig rasher fillet piece head cube sheet knob drizzle splash loaf").split():
+           "stick sprig rasher fillet piece head cube sheet knob drizzle splash loaf bulb nest pouch tube glass bar ring stalk").split():
     COUNTS[_n] = _n
     COUNTS.setdefault(_n + "s", _n)
-CONTAINERS = "tins?|cans?|jars?|packs?|packets?|bags?|balls?|tubs?|bottles?|cartons?|pots?|blocks?|sachets?|punnets?|pieces?|knobs?"
+CONTAINERS = "tins?|cans?|jars?|packs?|packets?|bags?|balls?|tubs?|bottles?|cartons?|pots?|blocks?|sachets?|punnets?|pieces?|knobs?|pouch(?:es)?|tubes?|bars?"
 
 SIZES = "large|medium|small|big|heaped|level|generous|good|rounded"
 PREP = ("chopped|diced|sliced|crushed|grated|peeled|beaten|minced|melted|drained|softened|halved|quartered|"

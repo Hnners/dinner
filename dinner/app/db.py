@@ -68,6 +68,13 @@ CREATE TABLE IF NOT EXISTS shop_items (     -- what we've learnt about an ingred
     aisle TEXT,
     staple INTEGER
 );
+CREATE TABLE IF NOT EXISTS food_match (     -- corrections to how an ingredient's nutrition is estimated
+    key TEXT PRIMARY KEY,                   -- ingredients.key_of()
+    kind TEXT NOT NULL,                     -- food | own | skip
+    food TEXT,                              -- a name from foods.json, for kind = food
+    each REAL,                              -- grams for one, where it's counted rather than weighed
+    kcal REAL, protein REAL, carbs REAL, fat REAL   -- per 100g off the packet, for kind = own
+);
 CREATE TABLE IF NOT EXISTS extras (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     week TEXT NOT NULL,

@@ -28,7 +28,21 @@ button on the plan only picks recipes marked *Meal*, or with no type.
 
 Each recipe can have calories, protein, carbs and fat **per serving**. Imports fill these in when the
 website lists them. For a recipe you imported before 0.5.0, edit it and press **Get these from the
-website**. Otherwise type them in. They aren't worked out from the ingredients.
+website**, or type them in.
+
+If you leave them blank, D.I.N.N.E.R. **estimates** them from the ingredients with a built-in list of
+over 300 foods. Estimates are always marked. Open **How it's worked out** on the recipe to see the food
+and weight used for each ingredient, and press a line to correct it: choose a different food, enter the
+figures from the packet, set what one weighs, or leave it out. Corrections apply to every recipe.
+
+Anything it doesn't recognise is listed as *Not included* rather than guessed at. Expect estimates to
+be roughly right, not exact: weights such as "1 onion" are typical ones, meat varies in fat, and it
+counts everything in the pan, including oil you pour away and alcohol that cooks off. Tins of beans,
+sweetcorn and tuna are counted drained. Don't rely on it for medical diets.
+
+Figures per 100g are from the US Department of Agriculture's
+[FoodData Central](https://fdc.nal.usda.gov/) (SR Legacy, public domain), with fibre taken off the
+carbohydrate to match UK labels. American foods can differ a little from British ones.
 
 The plan adds up each day **per person**, assuming one serving of each meal. If a meal has no figures
 the day says so, because the real total will be higher.
@@ -93,7 +107,7 @@ Changing `week_starts` later clears the ticks on the current list.
 
 | Sensor | State | Attributes |
 | --- | --- | --- |
-| `sensor.dinner_tonight` | Tonight's dinner, or `Nothing planned` | `planned`, `tomorrow`, `week`, and for a recipe `servings`, `prep_minutes`, `cook_minutes`, `total_minutes`, `ingredients`, `note`, and `kcal`, `protein`, `carbs`, `fat` per serving if known |
+| `sensor.dinner_tonight` | Tonight's dinner, or `Nothing planned` | `planned`, `tomorrow`, `week`, and for a recipe `servings`, `prep_minutes`, `cook_minutes`, `total_minutes`, `ingredients`, `note`, and `kcal`, `protein`, `carbs`, `fat` per serving if known, with `nutrition_estimated` |
 | `sensor.dinner_shopping_list` | Number of things left to get | `items` |
 
 For example, a reminder in the afternoon:

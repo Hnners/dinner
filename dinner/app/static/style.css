@@ -101,6 +101,12 @@ h1, h2, h3, p { margin: 0; }
 .macros div { background: var(--panel-2); border-radius: 6px; padding: 8px 12px; min-width: 74px; }
 .macros dt { font-size: 12.5px; color: var(--muted); }
 .macros dd { margin: 0; font-family: var(--head); font-size: 26px; font-weight: 700; line-height: 1.1; }
+.working { width: 100%; max-width: 620px; }
+.working > summary { cursor: pointer; font-weight: 600; min-height: 32px; }
+.work-line { width: 100%; min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; background: none; border: 0; border-top: 1px solid var(--line); padding: 8px 4px; cursor: pointer; }
+.work-line:hover { background: var(--panel-2); }
+.work-line .counts { flex: none; }
+.work-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
 .day-total { margin-top: auto; padding-top: 8px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; line-height: 1.35; }
 .missing { color: var(--star); }
 .macro-row { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }

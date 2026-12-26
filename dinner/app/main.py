@@ -18,14 +18,14 @@ from fastapi.staticfiles import StaticFiles
 from PIL import Image, ImageOps, UnidentifiedImageError
 from pydantic import BaseModel, Field
 
-from . import db, ha, importer
+from . import db, ha, importer, nutrition
 from . import ingredients as ing
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 logging.getLogger("httpx").setLevel(logging.WARNING)
 log = logging.getLogger("dinner")
 
-VERSION = "0.5.0"
+VERSION = "0.6.0"
 HERE = os.path.dirname(__file__)
 
 
@@ -154,6 +154,18 @@ def decorate(con, recipes):
     return recipes
 
 
+def food_fixes(con):
+    return {f["key"]: f for f in db.rows(con, "SELECT * FROM food_match")}
+
+
+def estimate(con, recipes):
+    """Fill in estimated nutrition for recipes that don't have their own figures."""
+    if options()["show_nutrition"]:
+        fixes = json.dumps(food_fixes(con), sort_keys=True)
+        for r in recipes:
+            nutrition.fill_in(r, fixes)
+
+
 def set_tags(con, recipe_id, names):
     con.execute("DELETE FROM recipe_tags WHERE recipe_id=?", (recipe_id,))
     for n in names:
@@ -172,6 +184,7 @@ async def list_recipes():
               kcal, protein, carbs, fat,
               (SELECT MAX(date) FROM plan WHERE recipe_id = r.id AND date <= ?) AS last_had
             FROM recipes r ORDER BY name COLLATE NOCASE""", (date.today().isoformat(),)))
+        estimate(con, recipes)
     return recipes
 
 
@@ -199,6 +212,9 @@ async def get_recipe(recipe_id: int, servings: Optional[int] = None):
     with db.connect() as con:
         r = need(db.row(con, "SELECT * FROM recipes WHERE id=?", (recipe_id,)), "Recipe not found")
         decorate(con, [r])
+        estimate(con, [r])
+        r["working"] = nutrition.work_out(r["ingredients"], r["servings"], food_fixes(con))[1] if r.get("estimated") or (
+            options()["show_nutrition"] and r["kcal"] is None) else []
         r["planned"] = db.rows(con, "SELECT date, slot FROM plan WHERE recipe_id=? AND date>=? ORDER BY date LIMIT 5",
                                (recipe_id, date.today().isoformat()))
     r["for"] = min(max(servings or r["servings"], 1), 100)
@@ -216,6 +232,46 @@ async def update_recipe(recipe_id: int, body: RecipeIn):
         con.execute("""UPDATE recipes SET name=?, description=?, servings=?, prep_min=?, cook_min=?, ingredients=?,
             steps=?, notes=?, source=?, kcal=?, protein=?, carbs=?, fat=?, updated_at=datetime('now') WHERE id=?""", (*values, recipe_id))
         set_tags(con, recipe_id, body.tags)
+    return {"ok": True}
+
+
+# --------------------------------------------------------------------------- foods, for estimating nutrition
+
+@app.get("/api/foods")
+async def list_foods():
+    return [{"name": f["name"], "kcal": f["kcal"], "each": f["grams"].get("each"), "search": ", ".join(f["names"])}
+            for f in nutrition.FOODS.values()]
+
+
+class FoodFixIn(BaseModel):
+    key: str
+    kind: Literal["auto", "food", "own", "skip"]
+    food: Optional[str] = None
+    each: Optional[float] = Field(None, gt=0, le=20000)
+    kcal: Optional[float] = Field(None, ge=0, le=1000)
+    protein: Optional[float] = Field(None, ge=0, le=100)
+    carbs: Optional[float] = Field(None, ge=0, le=100)
+    fat: Optional[float] = Field(None, ge=0, le=100)
+
+
+@app.get("/api/food-match")
+async def get_food_match(key: str):
+    with db.connect() as con:
+        return db.row(con, "SELECT * FROM food_match WHERE key=?", (key,)) or {"key": key, "kind": "auto"}
+
+
+@app.put("/api/food-match")
+async def set_food_match(body: FoodFixIn):
+    """Correct how an ingredient is counted, in every recipe that uses it."""
+    if body.kind == "food" and body.food not in nutrition.FOODS:
+        raise HTTPException(400, "Choose a food from the list")
+    if body.kind == "own" and body.kcal is None:
+        raise HTTPException(400, "Fill in at least the calories per 100g")
+    with db.connect() as con:
+        con.execute("DELETE FROM food_match WHERE key=?", (body.key,))
+        if body.kind != "auto":
+            con.execute("INSERT INTO food_match(key, kind, food, each, kcal, protein, carbs, fat) VALUES(?,?,?,?,?,?,?,?)",
+                        (body.key, body.kind, body.food, body.each, body.kcal, body.protein, body.carbs, body.fat))
     return {"ok": True}
 
 
@@ -394,10 +450,17 @@ class PlanIn(BaseModel):
 def plan_between(con, start: date, end: date):
     entries = db.rows(con, f"""
         SELECT p.*, COALESCE(r.name, p.title) AS name, r.prep_min + r.cook_min AS total_min,
-               r.kcal, r.protein, r.carbs, r.fat,
+               r.kcal, r.protein, r.carbs, r.fat, r.ingredients, r.servings AS recipe_servings,
                (SELECT MIN(id) FROM photos WHERE recipe_id = r.id) AS photo
         FROM plan p LEFT JOIN recipes r ON r.id = p.recipe_id
         WHERE p.date BETWEEN ? AND ? ORDER BY p.date, {SLOT_ORDER}, p.id""", (start.isoformat(), end.isoformat()))
+    counted = [{**e, "servings": e["recipe_servings"]} for e in entries if e["recipe_id"]]
+    estimate(con, counted)
+    found = {e["id"]: e for e in counted}
+    for e in entries:
+        r = found.get(e["id"], {})
+        e.update({k: r.get(k) for k in nutrition.MACROS}, estimated=r.get("estimated", False), missing=r.get("missing", []))
+        del e["ingredients"], e["recipe_servings"]
     return entries
 
 
@@ -658,6 +721,7 @@ def sensors():
         attrs.update(servings=main["servings"], prep_minutes=recipe["prep_min"], cook_minutes=recipe["cook_min"],
                      total_minutes=recipe["prep_min"] + recipe["cook_min"], note=main["note"],
                      **({k: main[k] for k in ("kcal", "protein", "carbs", "fat") if main[k] is not None} if options()["show_nutrition"] else {}),
+                     nutrition_estimated=main["estimated"],
                      ingredients=[ing.scaled(p, main["servings"] / recipe["servings"])
                                   for p in ing.parse_text(recipe["ingredients"]) if not p["heading"]][:60])
     return [

@@ -120,7 +120,7 @@ function mealHTML(e) {
       ${e.slot !== 'dinner' ? `<span class="meal-slot">${SLOTS[e.slot]}</span>` : ''}
       <span class="meal-name">${esc(e.name)}</span>
       ${meta ? `<span class="counts">${meta}</span>` : ''}
-      ${S.meta.nutrition && e.kcal != null ? `<span class="counts">${Math.round(e.kcal)} kcal each</span>` : ''}
+      ${S.meta.nutrition && e.kcal != null ? `<span class="counts">${e.estimated ? 'about ' : ''}${Math.round(e.kcal)} kcal each</span>` : ''}
       ${e.note ? `<span class="meal-note">${esc(e.note)}</span>` : ''}
     </span></button>`;
 }
@@ -130,10 +130,11 @@ function dayTotal(entries) {
   const counted = entries.filter(known);
   if (!counted.length) return '';
   const sum = (k) => counted.some((e) => e[k] != null) ? Math.round(counted.reduce((n, e) => n + (e[k] || 0), 0)).toLocaleString('en-GB') : '–';
-  const missing = entries.filter((e) => MACROS.some(([k]) => e[k] == null)).length;
-  return `<div class="day-total"><span class="sub">Per person</span><strong>${sum('kcal')} kcal</strong>
+  const missing = entries.filter((e) => e.missing.length || MACROS.some(([k]) => e[k] == null)).length;
+  const about = counted.some((e) => e.estimated) ? 'About ' : '';
+  return `<div class="day-total"><span class="sub">Per person</span><strong>${about}${sum('kcal')} kcal</strong>
     <span class="small muted">${sum('protein')}g protein · ${sum('carbs')}g carbs · ${sum('fat')}g fat</span>
-    ${missing ? `<span class="small missing">Missing figures for ${plural(missing, 'meal')}</span>` : ''}</div>`;
+    ${missing ? `<span class="small missing">Incomplete figures for ${plural(missing, 'meal')}</span>` : ''}</div>`;
 }
 
 function weekNav(kind, week) {
@@ -320,6 +321,64 @@ function sourceHTML(s) {
   return `<span class="small muted">From ${host ? `<a href="${esc(s)}" target="_blank" rel="noopener noreferrer">${esc(host)}</a>` : esc(s)}</span>`;
 }
 
+const WHY = { unknown: 'Not in the food list', 'no weight': 'Can\'t tell what it weighs', 'no amount': 'No amount given', nothing: 'Not counted' };
+function workingHTML(r) {
+  if (!r.working.length) return '';
+  const gaps = r.working.filter((w) => !['ok', 'nothing'].includes(w.status));
+  return `${gaps.length ? `<p class="small missing">Not included: ${gaps.map((w) => esc(w.name)).join(', ')}</p>` : ''}
+    <details class="working" ${S.openWorking === r.id ? 'open' : ''}><summary>How it's worked out</summary>
+      <p class="small muted">For the whole recipe, which serves ${r.servings}. Press a line to correct it.</p>
+      ${r.working.map((w) => `<button type="button" class="work-line" data-action="fix-food" data-key="${esc(w.key)}">
+        <span class="work-main"><span>${esc(w.text)}</span><span class="small ${['ok', 'nothing'].includes(w.status) ? 'muted' : 'missing'}">${w.status === 'ok' ? `${esc(w.food)}, ${w.grams >= 10 ? Math.round(w.grams) : w.grams}g${w.fixed ? ' (corrected)' : ''}` : WHY[w.status]}</span></span>
+        <span class="counts">${w.status === 'ok' ? `${w.kcal} kcal` : ''}</span></button>`).join('')}</details>`;
+}
+
+async function foodModal(w) {
+  const [foods, fix] = await Promise.all([api('foods'), api(`food-match?key=${encodeURIComponent(w.key)}`)]);
+  const now = fix.kind === 'food' ? fix.food : fix.kind === 'auto' && FOOD(foods, w.food) ? w.food : '';
+  openModal(w.name, `<p class="small muted">This applies to ${esc(w.name)} in every recipe.</p>
+    ${field('Count it as', `<select id="f-kind">
+      <option value="food">A food from the list</option><option value="own">What it says on the packet</option><option value="skip">Don't count it</option></select>`)}
+    <div id="f-food-wrap" class="stack" style="gap:10px">${field('Find a food', `<input id="f-q" autocomplete="off" value="${esc(now)}" placeholder="e.g. cheddar">`)}<div class="pick" id="f-pick"></div></div>
+    <div id="f-own" class="field" role="group" aria-label="Per 100g"><span>Per 100g</span><div class="field-row macro-row">${MACROS.map(([k, l, u]) => field(`${l}${u === 'g' ? ' (g)' : ''}`, `<input id="f-${k}" type="number" inputmode="decimal" min="0" step="any" value="${fix[k] ?? ''}">`)).join('')}</div></div>
+    <div id="f-each-wrap">${field('Weight of one, in grams (optional)', `<input id="f-each" type="number" inputmode="decimal" min="0" step="any" value="${fix.each ?? ''}" placeholder="Only for things you count, like 2 onions">`)}</div>`,
+  `${fix.kind !== 'auto' ? '<button type="button" class="btn" data-act="reset">Undo correction</button><span class="spacer"></span>' : ''}<button type="submit" class="btn btn-primary">Save</button>`, {
+    submit: async () => {
+      const kind = $('#f-kind').value;
+      const num = (id) => $(id).value === '' ? null : +$(id).value;
+      if (kind === 'food' && !picked) throw new Error('Choose a food from the list');
+      const body = { key: w.key, kind, each: kind === 'skip' ? null : num('#f-each') };
+      if (kind === 'food') body.food = picked;
+      if (kind === 'own') MACROS.forEach(([k]) => { body[k] = num(`#f-${k}`); });
+      await put('food-match', body);
+      await done('Saved');
+    },
+    reset: async () => { await put('food-match', { key: w.key, kind: 'auto' }); await done('Correction removed'); },
+  });
+  const done = async (msg) => { S.openWorking = S.recipe.id; closeModal(); toast(msg); await route(); };
+  let picked = now;
+  const show = () => {
+    const kind = $('#f-kind').value;
+    $('#f-food-wrap').hidden = kind !== 'food';
+    $('#f-own').hidden = kind !== 'own';
+    $('#f-each-wrap').hidden = kind === 'skip';
+  };
+  const draw = () => {
+    const words = (picked ? '' : $('#f-q').value).toLowerCase().split(/\s+/);
+    const list = foods.filter((f) => words.every((x) => `${f.name} ${f.search}`.toLowerCase().includes(x)));
+    if (picked) list.sort((a, b) => (b.name === picked) - (a.name === picked));
+    $('#f-pick').hidden = !list.length;
+    $('#f-pick').innerHTML = list.slice(0, 50).map((f) => `<button type="button" class="${f.name === picked ? 'on' : ''}" aria-pressed="${f.name === picked}" data-food="${esc(f.name)}"><span class="pname">${esc(f.name)}</span><span class="counts">${Math.round(f.kcal)} kcal/100g</span></button>`).join('');
+  };
+  $('#f-kind').value = fix.kind === 'auto' ? 'food' : fix.kind;
+  $('#f-kind').addEventListener('change', show);
+  $('#f-q').addEventListener('input', () => { picked = ''; draw(); });
+  $('#f-pick').addEventListener('click', (e) => { const b = e.target.closest('[data-food]'); if (b) { picked = b.dataset.food; $('#f-q').value = picked; draw(); $('#f-pick').scrollTop = 0; } });
+  show();
+  draw();
+}
+const FOOD = (foods, name) => foods.find((f) => f.name === name);
+
 async function renderRecipe(id, servings) {
   const r = S.recipe = await api(`recipes/${id}${servings ? `?servings=${servings}` : ''}`);
   const times = [r.prep_min ? `prep ${mins(r.prep_min)}` : '', r.cook_min ? `cook ${mins(r.cook_min)}` : ''].filter(Boolean).join(' · ');
@@ -333,7 +392,8 @@ async function renderRecipe(id, servings) {
         ${r.description ? `<p class="prose">${esc(r.description)}</p>` : ''}
         ${r.tags.length ? `<div class="tags">${r.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</div>` : ''}
         ${sourceHTML(r.source)}
-        ${known(r) ? `<dl class="macros" aria-label="Nutrition per serving">${MACROS.map(([k, l, u]) => `<div><dt>${l}</dt><dd>${r[k] == null ? '–' : Math.round(r[k]) + (u === 'g' ? 'g' : '')}</dd></div>`).join('')}</dl><span class="small muted">Per serving</span>` : ''}
+        ${known(r) ? `<dl class="macros" aria-label="Nutrition per serving">${MACROS.map(([k, l, u]) => `<div><dt>${l}</dt><dd>${r[k] == null ? '–' : Math.round(r[k]) + (u === 'g' ? 'g' : '')}</dd></div>`).join('')}</dl><span class="small muted">Per serving${r.estimated ? ', estimated from the ingredients' : ''}</span>` : ''}
+        ${workingHTML(r)}
         <div class="row">
           <button type="button" class="btn btn-primary" data-action="plan-recipe">Add to plan</button>
           <a class="btn" href="#cook/${r.id}/${r.for}">Start cooking</a>
@@ -379,7 +439,8 @@ async function renderEdit(id) {
         ${S.meta.tags.some((t) => !isType(t)) ? `<div class="row">${S.meta.tags.filter((t) => !isType(t)).map((t) => `<button type="button" class="chip" data-addtag="${esc(t)}">+ ${esc(t)}</button>`).join('')}</div>` : ''}
         ${field('Where it\'s from', `<input id="r-source" value="${esc(r.source)}" autocomplete="off" placeholder="A web link, a book, Mum">`)}
         ${S.meta.nutrition ? `<div class="field" role="group" aria-label="Nutrition per serving"><span>Nutrition per serving (optional)</span>
-          <div class="field-row macro-row">${MACROS.map(([k, l, u]) => field(`${l}${u === 'g' ? ' (g)' : ''}`, `<input id="r-${k}" type="number" inputmode="decimal" min="0" max="10000" step="any" value="${r[k] ?? ''}">`)).join('')}</div>
+          <div class="field-row macro-row">${MACROS.map(([k, l, u]) => field(`${l}${u === 'g' ? ' (g)' : ''}`, `<input id="r-${k}" type="number" inputmode="decimal" min="0" max="10000" step="any" value="${r.estimated ? '' : r[k] ?? ''}">`)).join('')}</div>
+          <span class="small muted">Leave these blank to estimate them from the ingredients.</span>
           ${id && /^https?:/.test(r.source) ? '<div><button type="button" class="btn btn-sm" id="r-lookup">Get these from the website</button></div>' : ''}</div>` : ''}
         <div class="photos">${draft?.photo_url ? `<span class="photo" id="web-photo"><img src="${esc(draft.photo_url)}" alt="Photo from the website" referrerpolicy="no-referrer"><button type="button" class="del" id="drop-photo" aria-label="Don't use this photo">${icon('x', 14)}</button></span>` : ''}${r.photos.map((p) => `<span class="photo"${bg(p)}><button type="button" class="del" data-action="del-photo" data-id="${p}" aria-label="Delete photo">${icon('x', 14)}</button></span>`).join('')}
           <label class="photo-add">${icon('camera')}<span id="photo-label">Add photos</span><input id="r-photos" type="file" accept="image/*" multiple></label></div>
@@ -649,6 +710,7 @@ const ACTIONS = {
     location.hash = '#recipes';
   },
   'del-photo': async (el) => { if (armed(el)) { await del(`photos/${el.dataset.id}`); el.closest('.photo').remove(); } },
+  'fix-food': (el) => foodModal(S.recipe.working.find((w) => w.key === el.dataset.key)),
   lightbox: (el) => { $('#lightbox-img').src = `api/photos/${el.dataset.id}`; $('#lightbox').showModal(); },
   'close-lightbox': () => $('#lightbox').close(),
   'cook-ing': (el) => el.setAttribute('aria-pressed', el.classList.toggle('off')),

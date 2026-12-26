@@ -10,7 +10,7 @@ list that writes itself, in its own sidebar panel.
 - **Recipes** with ingredients, method, photos, tags, favourites and search. Servings scale the amounts.
 - **Import** from recipe websites by link, or by pasting the text
 - **Meal plan** for the week, with recipes or quick entries like *Leftovers* and *Takeaway*
-- **Macros** per serving, imported where the site lists them, with daily totals per person
+- **Macros** per serving, from the website or estimated from the ingredients, with daily totals per person
 - **Shopping list** built from the plan: matching ingredients added together, grouped by aisle, with
   your own extras and a list of things you always have in
 - **Cooking view** with large text for a phone or tablet in the kitchen
@@ -43,9 +43,14 @@ dinner/
   config.yaml          add-on manifest
   app/ingredients.py   reads, scales and adds up ingredients
   app/importer.py      reads recipes from web pages and pasted text
+  app/nutrition.py     estimates calories and macros from foods.json
   app/main.py          FastAPI API and sensors
   app/db.py            SQLite schema
   app/ha.py            Home Assistant API
   app/static/          front end: plain HTML/CSS/JS, no build step
   tests/
+tools/                 builds foods.json from the USDA figures
 ```
+
+Food figures: U.S. Department of Agriculture, FoodData Central (SR Legacy), public domain, by way of
+the [tempo-food-db](https://www.npmjs.com/package/tempo-food-db) package from TempoLife (CC-BY-4.0).

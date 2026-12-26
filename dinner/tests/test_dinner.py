@@ -227,4 +227,4 @@ def test_upgrades_an_older_database(c):
             con.execute(f"ALTER TABLE recipes DROP COLUMN {col}")
     db.init(), db.init()
     r = c.get(f"/api/recipes/{a}").json()
-    assert (r["name"], r["kcal"]) == ("Old one", None)
+    assert (r["name"], r["kcal"], r["estimated"]) == ("Old one", 30, True)  # 1 onion for 2

@@ -1,0 +1,347 @@
+# UK ingredient | USDA SR Legacy description (@kcal picks between rows with the same name) | weights | names it goes by
+# weights: each/slice/tin/... = typical edible grams for one; ml = grams per ml (spoons, cups, ml); cm = grams per cm
+# The nutrition figures come from the USDA. The weights are typical kitchen values, and approximate.
+# --- meat
+Beef mince (20% fat)|Beef, ground, 80% lean meat / 20% fat, raw||beef mince, minced beef, mince, mincemeat, steak mince, ground beef, 20% beef mince
+Beef mince, lean (5% fat)|Beef, ground, 95% lean meat / 5% fat, raw||lean beef mince, lean mince, lean minced beef, 5% beef mince, 5% fat beef mince, lean steak mince
+Beef mince (10% fat)|Beef, ground, 90% lean meat / 10% fat, raw||10% beef mince, 12% beef mince
+Beef burger|Beef, ground, 80% lean meat / 20% fat, raw|each=113|beef burger, burger patty, burger
+Stewing beef|Beef, chuck for stew, raw@128||stewing beef, stewing steak, braising steak, braising beef, beef chuck, chuck steak, diced beef, beef shin, beef skirt, beef cheek, casserole steak, beef
+Beef brisket|Beef, brisket, whole, raw@253||beef brisket, brisket
+Beef short rib|Beef, chuck, short ribs, boneless, raw@240||beef short rib, short rib
+Steak, sirloin or rump|Beef, top sirloin, steak, raw@201|each=225|sirloin steak, rump steak, steak, bavette steak, flank steak, frying steak, sirloin, beef steak, minute steak
+Steak, ribeye|Beef, rib eye steak, boneless, lip off, raw@241|each=250|ribeye steak, rib eye steak, ribeye
+Beef fillet|Beef, tenderloin, steak, raw@148|each=170|fillet steak, beef fillet, beef tenderloin
+Roasting beef|Beef, round, full cut, raw@195||beef topside, topside, silverside, beef silverside, beef joint, roasting beef
+Corned beef|Beef, cured, corned beef, canned|tin=340,slice=30|corned beef
+Pork mince|Pork, fresh, ground, raw||pork mince, minced pork, ground pork
+Pork loin or chop|Pork, fresh, loin, whole, raw@198|each=180|pork loin, pork chop, pork steak, pork loin steak, pork
+Pork tenderloin|Pork, fresh, loin, tenderloin, raw@120|each=400|pork tenderloin, pork fillet
+Pork shoulder|Pork, fresh, shoulder, whole, raw@236||pork shoulder, shoulder of pork, pulled pork
+Pork belly|Pork, fresh, belly, raw|slice=100|pork belly, belly pork
+Pork ribs|Pork, fresh, loin, country-style ribs, raw@189||pork rib, spare rib
+Bacon, streaky|Pork, cured, bacon, unprepared|each=20,rasher=20,slice=20|bacon, streaky bacon, smoked bacon, pancetta, bacon lardon, lardon, prosciutto
+Pork sausage|Sausage, Italian, pork, mild, raw|each=57|pork sausage, sausage, cumberland sausage, lincolnshire sausage, sausagemeat, italian sausage
+Chorizo|Sausage, pork, chorizo, link or ground, raw|slice=5,ring=225|chorizo, chorizo sausage
+Ham|Ham, sliced, regular (approximately 11% fat)|slice=25,each=25|ham, cooked ham, gammon ham
+Gammon|Pork, cured, ham, whole, roasted|each=200|gammon, gammon steak, gammon joint
+Salami|Salami, Italian, pork|slice=7,each=7|salami
+Pepperoni|Pepperoni, beef and pork, sliced|slice=3,each=3|pepperoni
+Hot dog|Frankfurter, pork|each=45|frankfurter, hot dog
+Lamb mince|Lamb, ground, raw||lamb mince, minced lamb, ground lamb
+Lamb leg|Lamb, leg, shank half, raw@201||leg of lamb, lamb leg, lamb, diced lamb, lamb steak, lamb shank, lamb neck
+Lamb shoulder|Lamb, shoulder, arm, raw@260||shoulder of lamb, lamb shoulder, lamb chop, lamb cutlet
+Chicken breast, no skin|Chicken, broiler or fryers, breast, skinless, boneless@120|each=165,fillet=165|chicken breast, chicken breast fillet, chicken fillet, chicken mini fillet, chicken, diced chicken, chicken tender, chicken escalope
+Chicken thigh, no skin|Chicken, dark meat, thigh, meat only, raw|each=90,fillet=90|chicken thigh, chicken thigh fillet, boneless chicken thigh, skinless chicken thigh
+Chicken thigh, skin on|Chicken, thigh, meat and skin, raw|each=115|skin on chicken thigh, bone in chicken thigh, chicken leg, chicken quarter
+Chicken drumstick|Chicken, drumstick, meat and skin, raw|each=80|chicken drumstick, drumstick
+Chicken wing|Chicken, wing, meat and skin, raw|each=50|chicken wing
+Chicken mince|Chicken, ground, raw||chicken mince, minced chicken
+Cooked chicken|Chicken, meat only, cooked, roasted||cooked chicken, roast chicken, leftover chicken, rotisserie chicken, shredded chicken
+Turkey mince|Turkey, Ground, raw||turkey mince, minced turkey
+Turkey breast|Turkey, whole, breast, meat only, raw||turkey breast, turkey steak, turkey, diced turkey
+Duck, skin on|Duck, domesticated, meat and skin, raw|each=170|duck breast, duck leg, duck
+# --- fish
+Salmon|Fish, salmon, Atlantic, farmed, raw|each=130,fillet=130|salmon, salmon fillet
+Smoked salmon|Fish, salmon, chinook, smoked|slice=25|smoked salmon
+Cod|Fish, cod, Atlantic, raw|each=140,fillet=140|cod, cod fillet, cod loin, white fish, white fish fillet, fish fillet, hake, fish
+Haddock|Fish, haddock, raw|each=140,fillet=140|haddock, haddock fillet
+Smoked haddock|Fish, haddock, smoked|each=140,fillet=140|smoked haddock, smoked fish
+Pollock|Fish, pollock, Alaska, raw|each=130,fillet=130|pollock, pollack, basa, coley
+Sea bass|Fish, sea bass, mixed species, raw|each=90,fillet=90|sea bass, sea bream, bream
+Trout|Fish, trout, rainbow, farmed, raw|each=130,fillet=130|trout
+Mackerel|Fish, mackerel, Atlantic, raw|each=90,fillet=90|mackerel
+Tuna steak|Fish, tuna, fresh, yellowfin, raw|each=130|tuna steak, fresh tuna
+Tuna, tinned|Fish, tuna, light, canned in water, drained solids|tin=102,drain=.7|tuna, tinned tuna, tuna chunk, tuna in water, tuna in brine, tuna in spring water
+Sardines, tinned|Fish, sardine, Atlantic, canned in oil, drained solids with bone|tin=90,drain=.75|sardine
+Anchovies|Fish, anchovy, european, canned in oil, drained solids|each=4,fillet=4,tin=30|anchovy, anchovy fillet
+Prawns|Crustaceans, shrimp, raw|each=12|prawn, king prawn, tiger prawn, shrimp, raw prawn
+Crab|Crustaceans, crab, blue, canned|tin=145|crab, crabmeat, crab meat
+Squid|Mollusks, squid, mixed species, raw||squid, calamari
+Mussels|Mollusks, mussel, blue, raw||mussel
+Scallops|Mollusks, scallop, mixed species, raw|each=25|scallop
+Fish fingers|Fish, fish sticks, frozen, prepared|each=28|fish finger
+# --- eggs, dairy
+Egg|Egg, whole, raw, fresh|each=55|egg, free range egg, beaten egg, hen egg
+Egg yolk|Egg, yolk, raw, fresh|each=18|egg yolk, yolk
+Egg white|Egg, white, raw, fresh|each=36|egg white
+Milk, semi-skimmed|Milk, reduced fat, fluid, 2% milkfat, with added vitamin A and vitamin D|ml=1.03|milk, semi skimmed milk, warm milk
+Milk, whole|Milk, whole, 3.25% milkfat, with added vitamin D|ml=1.03|whole milk, full fat milk
+Milk, skimmed|Milk, nonfat, fluid, with added vitamin A and vitamin D (fat free or skim)|ml=1.03|skimmed milk
+Buttermilk|Milk, buttermilk, fluid, whole|ml=1.03|buttermilk
+Almond milk|Beverages, almond milk, unsweetened, shelf stable||almond milk
+Condensed milk|Milk, canned, condensed, sweetened|tin=397,ml=1.3|condensed milk
+Evaporated milk|Milk, canned, evaporated, with added vitamin A|tin=410,ml=1.07|evaporated milk
+Butter|Butter, salted|knob=15,ml=.96,stick=113|butter, unsalted butter, salted butter, softened butter, melted butter
+Ghee|Butter, Clarified butter (ghee)|ml=.91|ghee, clarified butter
+Margarine|Margarine, 80% fat, stick|ml=.96|margarine, baking spread
+Double cream|Cream, fluid, heavy whipping|ml=1,pot=300|double cream, cream, extra thick cream
+Whipping cream|Cream, fluid, light whipping|ml=1,pot=300|whipping cream
+Soured cream|Cream, sour, cultured|ml=1,pot=300|soured cream, sour cream
+Yogurt, plain|Yogurt, plain, whole milk|ml=1.03|yogurt, yoghurt, natural yogurt, natural yoghurt, plain yogurt, plain yoghurt
+Yogurt, Greek|Yogurt, Greek, plain, whole milk|ml=1.03|greek yogurt, greek yoghurt, greek style yogurt, greek style yoghurt
+Yogurt, Greek 0% fat|Yogurt, Greek, plain, nonfat|ml=1.03|0% greek yogurt, 0% greek yoghurt, fat free greek yogurt, fat free greek yoghurt, 0% fat greek yogurt, 0% fat greek yoghurt
+Cheddar|Cheese, cheddar|slice=25,ml=.45|cheddar, cheese, cheddar cheese, mature cheddar, red leicester
+Cheddar, reduced fat|Cheese, cheddar, reduced fat|slice=25,ml=.45|reduced fat cheddar, low fat cheddar, light cheddar, reduced fat cheese
+Mozzarella|Cheese, mozzarella, whole milk|ball=125,each=125,ml=.45|mozzarella, mozzarella cheese, buffalo mozzarella
+Parmesan|Cheese, parmesan, hard|ml=.4|parmesan, parmesan cheese, pecorino, grana padano, parmigiano reggiano
+Feta|Cheese, feta|pack=200|feta, feta cheese
+Goat's cheese|Cheese, goat, soft type|slice=30|goat cheese, goats cheese, goat's cheese, goats' cheese
+Blue cheese|Cheese, blue||blue cheese, stilton, gorgonzola, roquefort
+Gruyere|Cheese, gruyere||gruyere, gruyère, emmental, comte, comté
+Edam or gouda|Cheese, gouda|slice=25|gouda, edam
+Brie or camembert|Cheese, brie|each=250|brie, camembert
+Ricotta|Cheese, ricotta, whole milk|tub=250|ricotta, ricotta cheese
+Cottage cheese|Cheese, cottage, lowfat, 2% milkfat|tub=300|cottage cheese
+Cream cheese|Cheese, cream|tub=180,ml=1|cream cheese, soft cheese, full fat soft cheese, philadelphia
+Cream cheese, light|Cheese, cream, low fat|tub=180,ml=1|light cream cheese, low fat cream cheese, light soft cheese, low fat soft cheese, reduced fat cream cheese
+Ice cream|Ice creams, vanilla|ml=.55|ice cream, vanilla ice cream
+Tofu, firm|HOUSE FOODS Premium Firm Tofu|block=280,pack=280|tofu, firm tofu, extra firm tofu
+# --- vegetables
+Onion|Onions, raw|each=150,ml=.6,slice=15|onion, red onion, white onion, brown onion, spanish onion
+Shallot|Shallots, raw|each=30|shallot, banana shallot, echalion shallot
+Spring onion|Onions, spring or scallions, raw|each=15,bunch=100|spring onion, salad onion, scallion
+Leek|Leeks, (bulb and lower leaf-portion), raw|each=200|leek
+Garlic|Garlic, raw|each=4,clove=4,bulb=40,ml=.9|garlic, garlic clove
+Garlic bulb|Garlic, raw|each=40|garlic bulb, bulb garlic
+Ginger|Ginger root, raw|piece=15,knob=15,cm=5,ml=.8|ginger, fresh ginger, root ginger, fresh root ginger
+Potato|Potatoes, flesh and skin, raw|each=180|potato, maris piper potato, king edward potato, floury potato, white potato, maris piper, charlotte potato
+Baking potato|Potatoes, flesh and skin, raw|each=250|baking potato, jacket potato
+New potato|Potatoes, flesh and skin, raw|each=40|new potato, baby potato, salad potato
+Mashed potato|Potatoes, mashed, home-prepared, whole milk and butter added||mashed potato, mash
+Oven chips|Potatoes, french fried, wedge cut, frozen, unprepared||oven chip, frozen chip, chip, potato wedge
+Sweet potato|Sweet potato, raw, unprepared|each=200|sweet potato
+Carrot|Carrots, raw|each=80,ml=.55|carrot, baby carrot
+Celery|Celery, raw|each=40,stick=40,head=450|celery, celery stick, celery stalk, stick celery, stalk celery
+Pepper, red, yellow or orange|Peppers, sweet, red, raw|each=160|red pepper, yellow pepper, orange pepper, romano pepper, bell pepper, sweet pepper, mixed pepper, pepper, roasted red pepper
+Pepper, green|Peppers, sweet, green, raw|each=160|green pepper
+Chilli, fresh|Peppers, hot chili, red, raw|each=10|chilli, red chilli, green chilli, chilli pepper, bird eye chilli, scotch bonnet, chili, red chili, jalapeno, jalapeño
+Tomato|Tomatoes, red, ripe, raw|each=85,ml=.7|tomato, vine tomato, plum tomato, beef tomato, salad tomato, ripe tomato
+Cherry tomato|Tomatoes, red, ripe, raw|each=12,ml=.6,punnet=250,pack=250|cherry tomato, baby plum tomato
+Tomatoes, tinned|Tomatoes, red, ripe, canned, packed in tomato juice|tin=400,ml=1.03|tinned tomato, chopped tomato, tin tomato, canned tomato, tinned plum tomato
+Passata|Tomato products, canned, puree, without salt added|jar=690,carton=500,ml=1.03|passata, sieved tomato
+Tomato puree|Tomato products, canned, paste, without salt added|ml=1.1,tube=200|tomato puree, tomato purée, tomato paste
+Sun-dried tomatoes|Tomatoes, sun-dried, packed in oil, drained|each=8|sun dried tomato, sundried tomato, sun-dried tomato
+Tomato pasta sauce|Sauce, pasta, spaghetti/marinara, ready-to-serve|jar=500,ml=1.03|tomato sauce, pasta sauce, tomato pasta sauce, tomato and basil sauce
+Cucumber|Cucumber, with peel, raw|each=350|cucumber
+Lettuce|Lettuce, cos or romaine, raw|each=300,head=300,handful=30,bag=150,leaf=10|lettuce, romaine lettuce, cos lettuce, mixed salad, salad leaf, mixed leaf, iceberg lettuce, salad, baby leaf
+Little gem lettuce|Lettuce, cos or romaine, raw|each=100|little gem, little gem lettuce, gem lettuce, baby gem lettuce, baby gem
+Rocket|Arugula, raw|handful=20,bag=60,pack=60|rocket, rocket leaf
+Spinach|Spinach, raw|handful=30,bag=200,pack=200|spinach, baby spinach, spinach leaf, frozen spinach
+Kale|Kale, raw|handful=40,bag=200|kale, cavolo nero
+Watercress|Watercress, raw|bag=85,bunch=85,handful=20|watercress
+Cabbage|Cabbage, raw|each=700,head=700|cabbage, white cabbage, pointed cabbage, sweetheart cabbage, green cabbage, spring green
+Red cabbage|Cabbage, red, raw|each=800|red cabbage
+Savoy cabbage|Cabbage, savoy, raw|each=700|savoy cabbage
+Pak choi|Cabbage, chinese (pak-choi), raw|each=120,head=120|pak choi, bok choy, chinese cabbage, chinese leaf
+Broccoli|Broccoli, raw|each=350,head=350,ml=.4|broccoli, tenderstem broccoli, broccoli floret, tenderstem
+Cauliflower|Cauliflower, raw|each=600,head=600|cauliflower, cauliflower floret, cauliflower rice
+Brussels sprouts|Brussels sprouts, raw|each=20|brussels sprout, brussel sprout, sprout
+Courgette|Squash, summer, zucchini, raw|each=200|courgette, zucchini
+Aubergine|Eggplant, raw|each=300|aubergine, eggplant
+Butternut squash|Squash, winter, butternut, raw|each=800|butternut squash, squash
+Pumpkin|Pumpkin, raw||pumpkin
+Mushroom|Mushrooms, white, raw|each=15,punnet=250,pack=250,handful=50|mushroom, chestnut mushroom, button mushroom, closed cup mushroom, shiitake mushroom, oyster mushroom
+Large flat mushroom|Mushrooms, white, raw|each=80|portobello mushroom, flat mushroom, portobello
+Peas|Peas, green, frozen, unprepared|ml=.6,handful=50|pea, frozen pea, garden pea, petit pois
+Mangetout or sugar snaps|Peas, edible-podded, raw|pack=160|mangetout, sugar snap pea, sugar snap
+Green beans|Beans, snap, green, raw|handful=60|green bean, fine bean, runner bean, french bean
+Broad beans or edamame|Soybeans, green, raw||edamame, edamame bean, soya bean
+Sweetcorn|Corn, sweet, yellow, canned, brine pack|tin=165,drain=.82,ml=.65|sweetcorn, tinned sweetcorn, frozen sweetcorn, corn
+Corn on the cob|Corn, sweet, yellow, raw|each=125|corn on the cob, corn cob, baby corn
+Mixed frozen vegetables|Vegetables, mixed, frozen, unprepared||mixed veg, mixed vegetable, frozen vegetable, stir fry vegetable, stir fry veg
+Asparagus|Asparagus, raw|each=16,bunch=250|asparagus, asparagus spear
+Beetroot|Beets, raw|each=80|beetroot
+Parsnip|Parsnips, raw|each=130|parsnip
+Swede|Rutabagas, raw|each=600|swede
+Turnip|Turnips, raw|each=120|turnip
+Celeriac|Celeriac, raw|each=600|celeriac
+Fennel|Fennel, bulb, raw|each=230,bulb=230|fennel, fennel bulb, bulb fennel
+Radish|Radishes, raw|each=8,bunch=100|radish
+Okra|Okra, raw||okra
+Chard|Chard, swiss, raw||chard, swiss chard
+Beansprouts|Mung beans, mature seeds, sprouted, raw|pack=300,handful=50|beansprout, bean sprout
+Avocado|Avocados, raw|each=140|avocado
+Olives|Olives, ripe, canned (small-extra large)|each=4,handful=30|olive, black olive, kalamata olive, pitted olive
+Green olives|Olives, pickled, canned or bottled, green|each=4,handful=30|green olive
+Capers|Capers, canned|ml=.6|caper
+Gherkins|Pickles, cucumber, sour|each=35|gherkin, cornichon, pickle
+Kimchi|Cabbage, kimchi||kimchi
+Lemongrass|Lemon grass (citronella), raw|each=10,stick=10,stalk=10|lemongrass, lemongrass stalk, lemon grass
+# --- fruit
+Lemon juice|Lemon juice, raw|each=35,slice=0|lemon, lemon juice, lemon zest, lemon wedge
+Lime juice|Lime juice, raw|each=25|lime, lime juice, lime zest, lime wedge
+Orange|Oranges, raw|each=140|orange, clementine, satsuma
+Orange juice|Orange juice, raw|ml=1.04|orange juice
+Apple|Apples, raw, with skin|each=130|apple, bramley apple, cooking apple, eating apple
+Banana|Bananas, raw|each=110|banana
+Pear|Pears, raw|each=150|pear
+Strawberries|Strawberries, raw|each=15,punnet=400|strawberry
+Blueberries|Blueberries, raw|punnet=150,handful=40|blueberry
+Raspberries|Raspberries, raw|punnet=150,handful=40|raspberry, mixed berry, frozen berry, berry
+Blackberries|Blackberries, raw|punnet=150,handful=40|blackberry
+Cherries|Cherries, sweet, raw|each=7|cherry
+Mango|Mangos, raw|each=200|mango
+Pineapple|Pineapple, raw|each=900,tin=260|pineapple, pineapple chunk, pineapple ring
+Peach|Peaches, yellow, raw|each=140|peach, nectarine
+Plum|Plums, raw|each=60|plum
+Rhubarb|Rhubarb, raw|each=60,stick=60|rhubarb
+Grapes|Grapes, red or green (European type, such as Thompson seedless), raw|each=5|grape
+Cranberries|Cranberries, raw||cranberry
+Cranberries, dried|Cranberries, dried, sweetened|ml=.5|dried cranberry
+Raisins or sultanas|Raisins, dark, seedless|ml=.6,handful=30|raisin, sultana, currant, mixed dried fruit, dried fruit
+Dates|Dates, medjool|each=18|date, medjool date
+Dried apricots|Apricots, dried, sulfured, uncooked|each=8|dried apricot, apricot
+Prunes|Plums, dried (prunes), uncooked|each=9|prune
+# --- pulses (tins are counted drained)
+Kidney beans, tinned|Beans, kidney, red, mature seeds, canned@124|tin=240,drain=.6|kidney bean, red kidney bean, mixed bean
+Chickpeas, tinned|Chickpeas (garbanzo beans, bengal gram), mature seeds, canned, drained solids|tin=240,drain=.6,jar=400|chickpea, tinned chickpea
+Chickpeas, dried|Chickpeas (garbanzo beans, bengal gram), mature seeds, raw||dried chickpea
+Black beans, tinned|Beans, black, mature seeds, canned, low sodium|tin=240,drain=.6|black bean
+White beans, tinned|Beans, white, mature seeds, canned|tin=240,drain=.6,jar=400|butter bean, cannellini bean, haricot bean, white bean, borlotti bean
+Baked beans|Beans, baked, canned, no salt added|tin=415|baked bean
+Refried beans|Refried beans, canned, vegetarian|tin=400|refried bean
+Red lentils, dried|Lentils, pink or red, raw|ml=.8|red lentil, split red lentil, dried red lentil
+Lentils, dried|Lentils, raw|ml=.8|lentil, green lentil, brown lentil, puy lentil
+Lentils, cooked|Lentils, mature seeds, cooked, boiled, without salt|pouch=250,pack=250,tin=240,drain=.6|cooked lentil, cooked puy lentil, ready cooked lentil, tinned lentil
+Split peas, dried|Peas, green, split, mature seeds, raw||split pea, yellow split pea
+Houmous|Hummus, commercial|ml=1,tub=200|houmous, hummus
+# --- pasta, rice, grains, bread
+Pasta, dried|Pasta, dry||pasta, spaghetti, penne, fusilli, macaroni, tagliatelle, linguine, rigatoni, orzo, farfalle, pappardelle, conchiglie, pasta shape, dried pasta
+Lasagne sheets, dried|Pasta, dry|each=18,sheet=18|lasagne, lasagne sheet, dried lasagne sheet
+Wholewheat pasta, dried|Pasta, whole-wheat, dry||wholewheat pasta, wholemeal pasta, whole wheat pasta, wholewheat spaghetti, wholemeal spaghetti
+Egg noodles, dried|Noodles, egg, dry|nest=60,each=60|egg noodle, noodle, medium egg noodle
+Rice noodles, dried|Rice noodles, dry|nest=50|rice noodle, vermicelli noodle, vermicelli rice noodle
+Rice, white, uncooked|Rice, white, long-grain, raw|ml=.8|rice, basmati rice, long grain rice, white rice, jasmine rice, basmati
+Rice, risotto or pudding|Rice, white, short-grain, raw|ml=.85|risotto rice, arborio rice, pudding rice, sushi rice, paella rice, arborio
+Rice, brown, uncooked|Rice, brown, long-grain, raw|ml=.8|brown rice, wholegrain rice, brown basmati rice
+Rice, cooked|Rice, white, long-grain, cooked|pouch=250,pack=250|cooked rice, microwave rice, cooked basmati rice, leftover rice, cooked white rice
+Couscous, dry|Couscous, dry|ml=.75|couscous
+Quinoa, uncooked|Quinoa, uncooked|ml=.75|quinoa
+Bulgur wheat, dry|Bulgur, dry|ml=.75|bulgur wheat, bulgur, bulghur wheat
+Pearl barley, dry|Barley, pearled, raw|ml=.8|pearl barley, barley
+Oats|Cereals, oats, instant, plain, dry|ml=.4|oat, porridge oat, rolled oat, jumbo oat
+Polenta, dry|Cornmeal, degermed, yellow|ml=.65|polenta, cornmeal
+Semolina|Semolina|ml=.7|semolina
+Bread, white|Bread, white|slice=36,each=36,loaf=800|bread, white bread, crusty bread, sliced bread, white sliced bread, sourdough, sourdough bread, baguette, ciabatta, french bread, toast
+Bread, wholemeal|Bread, whole-wheat@252|slice=36,each=36,loaf=800|wholemeal bread, brown bread, granary bread, wholewheat bread
+Breadcrumbs, dried|Bread, crumbs, dry, grated, plain|ml=.45|breadcrumb, panko breadcrumb, panko, dried breadcrumb, golden breadcrumb
+Breadcrumbs, fresh|Bread, white|ml=.2|fresh breadcrumb, fresh white breadcrumb, white breadcrumb
+Bread or burger roll|Rolls, hamburger or hotdog, plain|each=60|bread roll, burger bun, brioche bun, bun, hot dog roll, roll, bap, brioche roll
+Naan bread|Bread, naan, plain, refrigerated|each=130|naan, naan bread
+Pitta bread|Bread, pita, white|each=60|pitta, pitta bread, pita, flatbread
+Tortilla wrap|Tortillas, ready-to-bake or -fry, flour, shelf stable|each=62|tortilla, tortilla wrap, wrap, flour tortilla
+Corn tortilla|Tortillas, ready-to-bake or -fry, corn|each=26|corn tortilla
+Taco shell|Taco shells, baked|each=13|taco shell
+Croissant|Croissants, butter|each=50|croissant
+Crumpet or muffin|Muffins, English, wheat|each=60|english muffin
+# --- baking
+Plain flour|Wheat flour, white, all-purpose|ml=.53|flour, plain flour, white flour
+Self-raising flour|Wheat flour, white, all-purpose, self-rising|ml=.53|self raising flour, self-raising flour
+Bread flour|Wheat flour, white, bread|ml=.55|bread flour, strong bread flour, strong white bread flour, strong flour, strong white flour, 00 flour
+Wholemeal flour|Wheat flour, whole-grain|ml=.53|wholemeal flour, wholewheat flour, strong wholemeal flour
+Cornflour|Cornstarch|ml=.54|cornflour, cornstarch
+Ground almonds|Nuts, almonds, blanched|ml=.45|ground almond, almond flour
+Baking powder|Leavening agents, baking powder, double-acting, sodium aluminum sulfate|ml=.9|baking powder
+Dried yeast|Leavening agents, yeast, baker's, active dry|ml=.6,sachet=7|yeast, dried yeast, fast action yeast, fast action dried yeast, easy bake yeast
+Sugar|Sugars, granulated|ml=.85|sugar, caster sugar, granulated sugar, golden caster sugar, white sugar, demerara sugar
+Brown sugar|Sugars, brown|ml=.85|brown sugar, light brown sugar, dark brown sugar, muscovado sugar, soft brown sugar, soft light brown sugar, soft dark brown sugar, palm sugar, light muscovado sugar, dark muscovado sugar
+Icing sugar|Sugars, powdered|ml=.5|icing sugar
+Honey|Honey|ml=1.42|honey, clear honey, runny honey
+Maple syrup|Syrups, maple|ml=1.32|maple syrup
+Treacle|Molasses|ml=1.4|treacle, black treacle, molasses
+Agave syrup|Sweetener, syrup, agave|ml=1.38|agave, agave syrup, agave nectar
+Vanilla extract|Vanilla extract|ml=.88|vanilla extract, vanilla essence, vanilla
+Cocoa powder|Cocoa, dry powder, unsweetened|ml=.42|cocoa powder, cocoa
+Dark chocolate|Chocolate, dark, 70-85% cacao solids|bar=100,ml=.6|dark chocolate, plain chocolate, 70% dark chocolate, chocolate
+Milk chocolate|Candies, milk chocolate|bar=100,ml=.6|milk chocolate
+White chocolate|Candies, white chocolate|bar=100,ml=.6|white chocolate
+Chocolate chips|Candies, semisweet chocolate|ml=.65|chocolate chip, dark chocolate chip
+Puff pastry|Puff pastry, frozen, ready-to-bake|sheet=320,pack=320,block=500|puff pastry, pastry, puff pastry sheet
+Shortcrust pastry|Pie crust, refrigerated, unbaked|sheet=320,pack=320,block=500|shortcrust pastry, shortcrust pastry sheet
+Filo pastry|Phyllo dough|sheet=40,pack=270,each=40|filo pastry, filo, filo pastry sheet
+Jam|Jams and preserves|ml=1.33|jam, strawberry jam, raspberry jam, redcurrant jelly
+Marmalade|Marmalade, orange|ml=1.33|marmalade
+Marshmallows|Candies, marshmallows|each=7|marshmallow
+Shortbread|Cookies, shortbread, plain|each=20|shortbread
+Gelatine|Gelatins, dry powder, unsweetened|each=2,leaf=2,sheet=2|gelatine, gelatine leaf
+Desiccated coconut|Nuts, coconut meat, dried (desiccated), not sweetened|ml=.35|desiccated coconut
+Creamed coconut|Nuts, coconut meat, dried (desiccated), creamed||creamed coconut
+# --- nuts, seeds
+Almonds|Nuts, almonds|ml=.6,handful=30|almond, flaked almond, whole almond
+Walnuts|Nuts, walnuts, english|ml=.45,handful=30|walnut, walnut half
+Cashews|Nuts, cashew nuts, raw|ml=.55,handful=30|cashew, cashew nut
+Peanuts|Peanuts, all types, raw|ml=.6,handful=30|peanut, salted peanut, roasted peanut
+Pine nuts|Nuts, pine nuts, dried|ml=.55,handful=30|pine nut
+Pecans|Nuts, pecans|ml=.42,handful=30|pecan, pecan nut
+Hazelnuts|Nuts, hazelnuts or filberts|ml=.55,handful=30|hazelnut
+Pistachios|Nuts, pistachio nuts, raw|ml=.5,handful=30|pistachio
+Sesame seeds|Seeds, sesame seeds, whole, dried|ml=.6|sesame seed
+Sunflower seeds|Seeds, sunflower seed kernels, dried|ml=.55|sunflower seed, mixed seed
+Chia seeds|Seeds, chia seeds, dried|ml=.7|chia seed
+Flaxseed|Seeds, flaxseed|ml=.65|flaxseed, linseed
+Peanut butter|Peanut Butter, smooth|ml=1.05|peanut butter
+Tahini|Seeds, sesame butter, tahini, from roasted and toasted kernels (most common type)|ml=1|tahini
+# --- oils, sauces, stock
+Olive oil|Oil, olive, salad or cooking|ml=.915,drizzle=5,splash=10|olive oil, extra virgin olive oil
+Vegetable oil|Oil, vegetable, soybean, refined|ml=.92,drizzle=5,splash=10|vegetable oil, oil, cooking oil, groundnut oil, neutral oil, frying oil
+Sunflower oil|Oil, sunflower, linoleic, (approx. 65%)|ml=.92,drizzle=5,splash=10|sunflower oil
+Rapeseed oil|Oil, canola|ml=.92,drizzle=5,splash=10|rapeseed oil
+Sesame oil|Oil, sesame, salad or cooking|ml=.92,drizzle=5,splash=5|sesame oil, toasted sesame oil
+Coconut oil|Oil, coconut|ml=.92|coconut oil
+Lard or dripping|Lard|ml=.92|lard, dripping, beef dripping, goose fat, duck fat
+Coconut milk|Nuts, coconut milk, canned (liquid expressed from grated meat and water)|tin=400,ml=1|coconut milk
+Mayonnaise|Salad dressing, mayonnaise|ml=.93|mayonnaise, mayo
+Mayonnaise, light|Salad dressing, mayonnaise, light|ml=1|light mayonnaise, light mayo, reduced fat mayonnaise
+Ketchup|Catsup|ml=1.15|ketchup, tomato ketchup
+Mustard|Mustard, prepared, yellow|ml=1.05|mustard, dijon mustard, english mustard, wholegrain mustard, dijon
+Vinegar|Vinegar, red wine|ml=1.01,splash=15|vinegar, red wine vinegar, white wine vinegar, cider vinegar, rice vinegar, malt vinegar, apple cider vinegar, rice wine vinegar
+Balsamic vinegar|Vinegar, balsamic|ml=1.06,drizzle=5|balsamic vinegar, balsamic glaze
+Soy sauce|Soy sauce made from soy and wheat (shoyu)|ml=1.12,splash=10|soy sauce, light soy sauce, dark soy sauce, soy, low salt soy sauce, tamari
+Worcestershire sauce|Sauce, worcestershire|ml=1.1,splash=5,dash=2|worcestershire sauce, worcester sauce
+Fish sauce|Sauce, fish, ready-to-serve|ml=1.1|fish sauce, thai fish sauce
+Oyster sauce|Sauce, oyster, ready-to-serve|ml=1.15|oyster sauce
+Hoisin sauce|Sauce, hoisin, ready-to-serve|ml=1.1|hoisin sauce, hoisin
+Sriracha or hot sauce|Sauce, hot chile, sriracha|ml=1.05|sriracha, hot sauce, chilli sauce, chilli paste, sambal oelek
+Sweet and sour sauce|Sauce, sweet and sour, ready-to-serve|ml=1.1,jar=400|sweet and sour sauce, sweet chilli sauce
+Teriyaki sauce|Sauce, teriyaki, ready-to-serve|ml=1.15|teriyaki sauce
+BBQ sauce|Sauce, barbecue|ml=1.15|bbq sauce, barbecue sauce
+Pesto|Sauce, pesto, ready-to-serve, shelf stable|ml=1,jar=190|pesto, green pesto, basil pesto, red pesto
+Salsa|Sauce, salsa, ready-to-serve|ml=1.05,jar=300|salsa
+Miso|Miso|ml=1.15|miso, miso paste, white miso paste, white miso
+Stock, beef or lamb|Soup, beef broth, cubed, prepared with water||beef stock, stock, lamb stock, hot stock, beef broth
+Stock, chicken|Soup, beef broth, cubed, prepared with water||chicken stock, hot chicken stock, chicken broth, fish stock, ham stock
+Stock, vegetable|Soup, vegetable broth, ready to serve||vegetable stock, veg stock, hot vegetable stock, vegetable broth
+Stock cube|Soup, beef broth, cubed, dry|each=10,ml=.8|stock cube, beef stock cube, chicken stock cube, vegetable stock cube, stock pot, chicken stock pot, beef stock pot, vegetable stock pot, lamb stock cube, oxo cube, veg stock cube, stock powder, bouillon powder, vegetable bouillon powder
+Gravy granules|Gravy, brown, dry|ml=.55|gravy granule, gravy powder
+Red wine|Alcoholic beverage, wine, table, red|bottle=750,glass=175|red wine, wine
+White wine|Alcoholic beverage, wine, table, white|bottle=750,glass=175|white wine, dry white wine, prosecco
+Beer|Alcoholic beverage, beer, all|bottle=500,tin=440|beer, ale, lager, stout, guinness
+Cider|Beverages, AMBER, hard cider|bottle=500|cider, dry cider
+Cola|Beverages, carbonated, cola|ml=1.04|cola, coke
+# --- herbs, spices
+Coriander, fresh|Coriander (cilantro) leaves, raw|bunch=25,handful=10,pack=25,sprig=1,ml=.1|coriander, fresh coriander, coriander leaf
+Parsley|Parsley, fresh|bunch=25,handful=10,pack=25,sprig=1,ml=.25|parsley, flat leaf parsley, fresh parsley, curly parsley, parsley leaf
+Basil|Basil, fresh|bunch=25,handful=10,pack=25,sprig=1,leaf=.5,each=.5,ml=.1|basil, fresh basil, basil leaf
+Mint|Spearmint, fresh|bunch=25,handful=10,pack=25,sprig=1,ml=.1|mint, fresh mint, mint leaf
+Thyme, fresh|Thyme, fresh|bunch=20,sprig=1,each=1,ml=.16|thyme, fresh thyme, thyme sprig, thyme leaf
+Rosemary, fresh|Rosemary, fresh|bunch=20,sprig=2,each=2,ml=.11|rosemary, fresh rosemary, rosemary sprig, rosemary leaf
+Dill|Dill weed, fresh|bunch=20,sprig=1,handful=10,ml=.1|dill, fresh dill, oregano, fresh oregano, tarragon, sage, sage leaf, fresh sage
+Chives|Chives, raw|bunch=20,ml=.2|chive
+Dried herbs|Spices, oregano, dried|ml=.2|dried oregano, dried herb, dried mixed herb, mixed herb, dried thyme, dried basil, dried rosemary, dried parsley, dried sage, dried mint, italian seasoning, herbes de provence, dried dill
+Bay leaf|Spices, bay leaf|each=.2|bay leaf, bay
+Paprika|Spices, paprika|ml=.46|paprika, smoked paprika, sweet smoked paprika, hot smoked paprika
+Cumin|Spices, cumin seed|ml=.42|cumin, ground cumin, cumin seed
+Coriander, ground|Spices, coriander seed|ml=.36|ground coriander, coriander seed
+Turmeric|Spices, turmeric, ground|ml=.6|turmeric, ground turmeric
+Curry powder or garam masala|Spices, curry powder|ml=.42|curry powder, garam masala, tikka masala powder, mild curry powder
+Chilli powder or flakes|Spices, chili powder|ml=.5|chilli powder, chilli flake, hot chilli powder, mild chilli powder, dried chilli flake, cayenne pepper, cayenne, dried chilli, cajun seasoning, fajita seasoning, taco seasoning
+Cinnamon|Spices, cinnamon, ground|ml=.53,stick=0,each=0|cinnamon, ground cinnamon, cinnamon stick, mixed spice
+Ginger, ground|Spices, ginger, ground|ml=.36|ground ginger
+Nutmeg|Spices, nutmeg, ground|ml=.45|nutmeg, ground nutmeg
+Cloves, allspice, five spice|Spices, cloves, ground|ml=.42,each=.1|clove, ground clove, allspice, five spice, chinese five spice, star anise
+Cardamom|Spices, cardamom|ml=.4,each=.2|cardamom, cardamom pod, ground cardamom
+Garlic or onion powder|Spices, garlic powder|ml=.6|garlic powder, onion powder, garlic granule, onion granule
+Mustard powder or seeds|Spices, mustard seed, ground|ml=.4|mustard powder, mustard seed, english mustard powder
+Fennel seeds|Spices, fennel seed|ml=.4|fennel seed, caraway seed, fenugreek seed, nigella seed, onion seed
+Black pepper|Spices, pepper, black|ml=.46|black pepper, ground black pepper, white pepper, peppercorn, black peppercorn, ground pepper
