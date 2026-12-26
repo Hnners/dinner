@@ -56,6 +56,11 @@ It works on sites that include a machine-readable copy of the recipe, which most
 sites refuse, need a login, or don't include one. For those, open **Or paste the recipe's text** and
 paste it from the title to the end of the method. It looks for the words *Ingredients* and *Method*.
 
+**TikTok:** press **Share → Copy link** on the video and paste it in the same box. The caption is split
+into ingredients and steps, which is partly guesswork, so check it over. If the recipe is only spoken or
+shown on screen it can't be read, but you still get the name, cover picture and link to fill in the rest.
+TikTok can change its pages without warning, so this may stop working until the add-on is updated.
+
 Sub-headings such as *For the sauce* are often missing from what sites provide, so add them back
 with `#` if you want them. American cup measurements are left as they are.
 

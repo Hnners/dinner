@@ -18,14 +18,14 @@ from fastapi.staticfiles import StaticFiles
 from PIL import Image, ImageOps, UnidentifiedImageError
 from pydantic import BaseModel, Field
 
-from . import db, ha, importer, nutrition
+from . import db, ha, importer, nutrition, tiktok
 from . import ingredients as ing
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 logging.getLogger("httpx").setLevel(logging.WARNING)
 log = logging.getLogger("dinner")
 
-VERSION = "0.7.0"
+VERSION = "0.8.0"
 HERE = os.path.dirname(__file__)
 
 
@@ -345,8 +345,11 @@ async def import_recipe(body: ImportIn):
             url = m.group() if m else f"https://{body.url.strip()}" if re.fullmatch(r"[\w-]+(\.[\w-]+)+(/\S*)?", body.url.strip()) else ""
             if not url:
                 raise importer.ImportFailed("Paste a web link, starting with https://")
-            final, kind, raw = await importer.fetch(url, 8 * 1024 * 1024)
-            r = await asyncio.to_thread(importer.read_page, importer.decode(raw, kind), final)
+            if tiktok.is_tiktok(url):
+                r = await tiktok.fetch(url)
+            else:
+                final, kind, raw = await importer.fetch(url, 8 * 1024 * 1024)
+                r = await asyncio.to_thread(importer.read_page, importer.decode(raw, kind), final)
     except importer.ImportFailed as e:
         raise HTTPException(422, str(e))
     words, category = r.pop("words"), r.pop("category", "")

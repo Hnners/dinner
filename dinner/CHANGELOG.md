@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.0
+
+- Import from a TikTok link, including the short ones from **Share → Copy link**. It reads the caption
+  and splits it into ingredients and steps.
+
 ## 0.7.0
 
 - `sensor.dinner_recipe` holds the whole of tonight's recipe, so Kindle Paper can show it in the evening.

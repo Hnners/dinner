@@ -424,7 +424,7 @@ async function renderEdit(id) {
   const r = draft ? { ...draft, photos: [] } : id ? await api(`recipes/${id}`) : { name: '', description: '', servings: S.meta.default_servings, prep_min: '', cook_min: '', ingredients: '', steps: '', notes: '', source: '', tags: [], photos: [] };
   view.innerHTML = `<form id="edit" class="stack" novalidate>
     <h1 class="section">${id ? 'Edit recipe' : draft ? 'Check it over' : 'New recipe'}</h1>
-    ${draft ? `<p class="callout">Not saved yet. Check the ingredients read properly, then press Save recipe.${draft.existing ? ` <strong>You already have this one:</strong> <a href="#recipe/${draft.existing.id}">${esc(draft.existing.name)}</a>.` : ''}</p>` : ''}
+    ${draft ? `<p class="callout">Not saved yet. ${draft.warning ? `<strong>${esc(draft.warning)}</strong>` : 'Check the ingredients read properly, then press Save recipe.'}${draft.existing ? ` <strong>You already have this one:</strong> <a href="#recipe/${draft.existing.id}">${esc(draft.existing.name)}</a>.` : ''}</p>` : ''}
     <div class="edit-cols">
       <div class="panel">
         ${field('Name', `<input id="r-name" value="${esc(r.name)}" autocomplete="off" placeholder="e.g. Cottage pie">`)}
@@ -525,7 +525,7 @@ async function renderEdit(id) {
 
 function importModal() {
   openModal('Import a recipe', `
-    ${field('Link to the recipe', '<input id="i-url" type="url" inputmode="url" autocomplete="off" placeholder="https://www.bbcgoodfood.com/recipes/…">')}
+    ${field('Link to the recipe or TikTok', '<input id="i-url" type="url" inputmode="url" autocomplete="off" placeholder="https://www.bbcgoodfood.com/recipes/…">')}
     <details id="i-more"><summary>Or paste the recipe's text</summary><div class="stack" style="gap:10px;padding-top:12px">
       <p class="muted small">For sites that won't import. Copy from the title down to the end of the method.</p>
       ${field('Recipe text', '<textarea id="i-text" rows="9"></textarea>')}</div></details>
