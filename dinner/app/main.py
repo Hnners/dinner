@@ -25,7 +25,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 logging.getLogger("httpx").setLevel(logging.WARNING)
 log = logging.getLogger("dinner")
 
-VERSION = "0.6.0"
+VERSION = "0.7.0"
 HERE = os.path.dirname(__file__)
 
 
@@ -154,6 +154,11 @@ def decorate(con, recipes):
     return recipes
 
 
+def method_of(r):
+    """The steps, without any numbers typed in front of them."""
+    return [re.sub(r"^\s*(?:step\s*)?\d+[.):]\s*", "", s, flags=re.I).strip() for s in r["steps"].splitlines() if s.strip()]
+
+
 def food_fixes(con):
     return {f["key"]: f for f in db.rows(con, "SELECT * FROM food_match")}
 
@@ -220,7 +225,7 @@ async def get_recipe(recipe_id: int, servings: Optional[int] = None):
     r["for"] = min(max(servings or r["servings"], 1), 100)
     factor = r["for"] / r["servings"]
     r["lines"] = [{"heading": p["heading"], "text": ing.scaled(p, factor)} for p in ing.parse_text(r["ingredients"])]
-    r["method"] = [re.sub(r"^\s*(?:step\s*)?\d+[.):]\s*", "", s, flags=re.I).strip() for s in r["steps"].splitlines() if s.strip()]
+    r["method"] = method_of(r)
     return r
 
 
@@ -707,7 +712,7 @@ def sensors():
         tonight = [e for e in entries if e["date"] == today.isoformat() and e["slot"] == "dinner"]
         main = next((e for e in tonight if e["recipe_id"]), None)
         if main:
-            recipe = db.row(con, "SELECT servings, prep_min, cook_min, ingredients FROM recipes WHERE id=?", (main["recipe_id"],))
+            recipe = db.row(con, "SELECT name, servings, prep_min, cook_min, ingredients, steps, notes FROM recipes WHERE id=?", (main["recipe_id"],))
 
     def dinner_on(d):
         return ", ".join(e["name"] for e in entries if e["date"] == d.isoformat() and e["slot"] == "dinner")
@@ -724,7 +729,23 @@ def sensors():
                      nutrition_estimated=main["estimated"],
                      ingredients=[ing.scaled(p, main["servings"] / recipe["servings"])
                                   for p in ing.parse_text(recipe["ingredients"]) if not p["heading"]][:60])
+    # The whole recipe, for something that shows it, such as Kindle Paper. On its own sensor because it's long.
+    # Home Assistant won't keep history for more than 16 KB of attributes, so an epic one is cut short.
+    full = {"friendly_name": "Tonight's recipe", "icon": "mdi:book-open-variant", "date": today.isoformat(), "planned": bool(recipe)}
+    if recipe:
+        lines = ing.parse_text(recipe["ingredients"])[:60]
+        steps, room = [], 9000
+        for s in method_of(recipe):
+            if len(s) > room:
+                break
+            steps.append(s)
+            room -= len(s)
+        full.update(servings=main["servings"], written_for=recipe["servings"], prep_minutes=recipe["prep_min"], cook_minutes=recipe["cook_min"],
+                    ingredients=[{"heading": p["heading"], "text": ing.scaled(p, main["servings"] / recipe["servings"])[:200]} for p in lines],
+                    method=steps, cut_short=len(steps) < len(method_of(recipe)), notes=recipe["notes"][:600], note=main["note"][:200],
+                    also=[e["name"] for e in tonight if e is not main])
     return [
+        ("sensor.dinner_recipe", (recipe["name"] if recipe else "Nothing planned")[:250], full),
         ("sensor.dinner_tonight", (dinner_on(today) or "Nothing planned")[:250], attrs),
         ("sensor.dinner_shopping_list", len(items), {
             "friendly_name": "Shopping list", "icon": "mdi:cart-outline", "unit_of_measurement": "items",

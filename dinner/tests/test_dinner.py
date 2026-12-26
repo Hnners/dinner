@@ -167,11 +167,15 @@ def test_photos(c):
 
 
 def test_sensors(c):
-    assert main.sensors()[0][1] == "Nothing planned"
-    a = recipe(c, "Curry", "1 onion\n# Rice\n200g rice", servings=2, prep_min=10, cook_min=20)
+    assert [x[1] for x in main.sensors()] == ["Nothing planned", "Nothing planned", 0]
+    a = recipe(c, "Curry", "1 onion\n# Rice\n200g rice", servings=2, prep_min=10, cook_min=20, steps="1. Fry.\n2. " + "x" * 9999)
     c.post("/api/plan", json={"date": date.today().isoformat(), "recipe_id": a, "servings": 4})
-    (_, state, attrs), (_, n, items) = main.sensors()
-    assert (state, attrs["total_minutes"], attrs["ingredients"]) == ("Curry", 30, ["2 onions", "400g rice"])
+    c.post("/api/plan", json={"date": date.today().isoformat(), "title": "Salad"})
+    (_, name, full), (_, state, attrs), (_, n, items) = main.sensors()
+    assert (name, full["also"], full["servings"], full["written_for"]) == ("Curry", ["Salad"], 4, 2)
+    assert full["ingredients"] == [{"heading": False, "text": "2 onions"}, {"heading": True, "text": "Rice"}, {"heading": False, "text": "400g rice"}]
+    assert (full["method"], full["cut_short"]) == (["Fry."], True)
+    assert (state, attrs["total_minutes"], attrs["ingredients"]) == ("Curry, Salad", 30, ["2 onions", "400g rice"])
     assert (n, items["items"]) == (2, ["onions (2)", "rice (400g)"])
 
 

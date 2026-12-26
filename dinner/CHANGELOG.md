@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.0
+
+- `sensor.dinner_recipe` holds the whole of tonight's recipe, so Kindle Paper can show it in the evening.
+
 ## 0.6.0
 
 - Calories and macros are estimated from the ingredients when a recipe has no figures of its own,

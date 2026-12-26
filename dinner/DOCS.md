@@ -108,7 +108,11 @@ Changing `week_starts` later clears the ticks on the current list.
 | Sensor | State | Attributes |
 | --- | --- | --- |
 | `sensor.dinner_tonight` | Tonight's dinner, or `Nothing planned` | `planned`, `tomorrow`, `week`, and for a recipe `servings`, `prep_minutes`, `cook_minutes`, `total_minutes`, `ingredients`, `note`, and `kcal`, `protein`, `carbs`, `fat` per serving if known, with `nutrition_estimated` |
+| `sensor.dinner_recipe` | The recipe for tonight, or `Nothing planned` | `ingredients`, `method`, `notes`, `servings` and times, for showing the whole recipe somewhere |
 | `sensor.dinner_shopping_list` | Number of things left to get | `items` |
+
+The [Kindle Paper](https://github.com/Hnners/dailypaper) add-on (1.2.0 or later) uses `sensor.dinner_recipe`
+to put tonight's recipe on the Kindle each afternoon.
 
 For example, a reminder in the afternoon:
 
