@@ -24,6 +24,7 @@ CREATE TABLE IF NOT EXISTS recipes (
     notes TEXT NOT NULL DEFAULT '',
     source TEXT NOT NULL DEFAULT '',
     favourite INTEGER NOT NULL DEFAULT 0,
+    kcal REAL, protein REAL, carbs REAL, fat REAL,   -- per serving; NULL = not known
     created_by TEXT NOT NULL DEFAULT '',
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
     updated_at TEXT NOT NULL DEFAULT (datetime('now'))
@@ -82,6 +83,11 @@ def init():
     os.makedirs(PHOTOS_DIR, exist_ok=True)
     with connect() as con:
         con.executescript(SCHEMA)
+        # Columns added since 0.1.0, for databases made by an older version
+        have = {r["name"] for r in con.execute("PRAGMA table_info(recipes)")}
+        for col in ("kcal", "protein", "carbs", "fat"):
+            if col not in have:
+                con.execute(f"ALTER TABLE recipes ADD COLUMN {col} REAL")
 
 
 @contextmanager

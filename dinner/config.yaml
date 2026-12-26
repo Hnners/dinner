@@ -1,5 +1,5 @@
 name: D.I.N.N.E.R.
-version: "0.4.0"
+version: "0.5.0"
 slug: dinner
 description: Dishes, Ingredients, Nightly Nosh & Easy Recipes – plan the week's meals, keep your recipes and get a shopping list that writes itself.
 url: https://github.com/Hnners/dinner
@@ -19,11 +19,13 @@ options:
   week_starts: monday
   default_servings: 2
   publish_sensors: true
+  show_nutrition: true
   max_upload_mb: 25
   photo_max_px: 2048
 schema:
   week_starts: list(monday|tuesday|wednesday|thursday|friday|saturday|sunday)
   default_servings: int(1,20)
   publish_sensors: bool
+  show_nutrition: bool
   max_upload_mb: int(1,200)
   photo_max_px: int(640,6000)

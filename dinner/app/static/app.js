@@ -12,6 +12,8 @@ const SLOTS = { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', snack:
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const same = (a, b) => a.toLowerCase() === b.toLowerCase();
 const isType = (t) => S.meta.types.some((x) => same(x, t));
+const MACROS = [['kcal', 'Calories', 'kcal'], ['protein', 'Protein', 'g'], ['carbs', 'Carbs', 'g'], ['fat', 'Fat', 'g']];
+const known = (r) => S.meta.nutrition && MACROS.some(([k]) => r[k] != null);
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const bg = (id) => id ? ` style="background-image:url('api/photos/${id}?thumb=1')"` : '';
 const mins = (m) => !m ? '' : m < 60 ? `${m} min` : `${Math.floor(m / 60)} hr${m % 60 ? ` ${m % 60} min` : ''}`;
@@ -118,8 +120,20 @@ function mealHTML(e) {
       ${e.slot !== 'dinner' ? `<span class="meal-slot">${SLOTS[e.slot]}</span>` : ''}
       <span class="meal-name">${esc(e.name)}</span>
       ${meta ? `<span class="counts">${meta}</span>` : ''}
+      ${S.meta.nutrition && e.kcal != null ? `<span class="counts">${Math.round(e.kcal)} kcal each</span>` : ''}
       ${e.note ? `<span class="meal-note">${esc(e.note)}</span>` : ''}
     </span></button>`;
+}
+
+/* What one person gets if they have one serving of everything that day */
+function dayTotal(entries) {
+  const counted = entries.filter(known);
+  if (!counted.length) return '';
+  const sum = (k) => counted.some((e) => e[k] != null) ? Math.round(counted.reduce((n, e) => n + (e[k] || 0), 0)).toLocaleString('en-GB') : '–';
+  const missing = entries.filter((e) => MACROS.some(([k]) => e[k] == null)).length;
+  return `<div class="day-total"><span class="sub">Per person</span><strong>${sum('kcal')} kcal</strong>
+    <span class="small muted">${sum('protein')}g protein · ${sum('carbs')}g carbs · ${sum('fat')}g fat</span>
+    ${missing ? `<span class="small missing">Missing figures for ${plural(missing, 'meal')}</span>` : ''}</div>`;
 }
 
 function weekNav(kind, week) {
@@ -153,7 +167,7 @@ async function renderPlan(week) {
         <div class="day-head"><h2 class="day-name">${fmt(d.date, { weekday: 'short' })}</h2><span class="counts">${fmt(d.date, { day: 'numeric', month: 'short' })}</span></div>
         <div class="day-entries">${d.entries.map(mealHTML).join('')}
           <div class="add-row"><button type="button" class="add-meal" data-action="add-meal" data-date="${d.date}" aria-label="Add a meal on ${fmt(d.date, { weekday: 'long' })}">+ Add</button>
-          ${S.recipes.length && d.date >= S.meta.today && !d.entries.some((e) => e.slot === 'dinner') ? `<button type="button" class="add-meal dice" data-action="random" data-date="${d.date}" title="Pick a random dinner" aria-label="Pick a random dinner for ${fmt(d.date, { weekday: 'long' })}">${icon('dice', 22)}</button>` : ''}</div></div>
+          ${S.recipes.length && d.date >= S.meta.today && !d.entries.some((e) => e.slot === 'dinner') ? `<button type="button" class="add-meal dice" data-action="random" data-date="${d.date}" title="Pick a random dinner" aria-label="Pick a random dinner for ${fmt(d.date, { weekday: 'long' })}">${icon('dice', 22)}</button>` : ''}</div>${dayTotal(d.entries)}</div>
       </section>`).join('')}</div>
     ${S.recipes.length ? `<div class="tray-wrap stack" style="gap:8px"><h2 class="sub">Drag a recipe onto a day</h2>
       <div class="tray">${[...S.recipes].sort((a, b) => b.favourite - a.favourite || (a.last_had || '').localeCompare(b.last_had || '')).map((r) => `<div class="tray-item" draggable="true" data-recipe="${r.id}">${icon('dish', 18)}<span>${esc(r.name)}</span></div>`).join('')}</div></div>`
@@ -263,6 +277,7 @@ function matches(r, q) {
 const SORTS = {
   name: ['A to Z', (a, b) => a.name.localeCompare(b.name)],
   quick: ['Quickest', (a, b) => (a.total_min || 9999) - (b.total_min || 9999)],
+  protein: ['Most protein', (a, b) => (b.protein ?? -1) - (a.protein ?? -1)],
   ages: ['Not had for ages', (a, b) => (a.last_had || '').localeCompare(b.last_had || '')],
 };
 
@@ -291,7 +306,7 @@ function renderRecipes() {
     <label class="searchbar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
       <input id="q" type="search" value="${esc(f.q)}" placeholder="Search by name, tag or ingredient" autocomplete="off" aria-label="Search recipes"></label>
     <div class="filters"><div class="chips">${[['', 'All'], ['*', 'Favourites'], ...S.meta.types.flatMap((x) => S.meta.tags.filter((t) => same(x, t))), ...S.meta.tags.filter((t) => !isType(t))].map((t) => Array.isArray(t) ? t : [t, t]).map(([v, l]) => `<button type="button" class="chip ${f.tag === v ? 'on' : ''}" aria-pressed="${f.tag === v}" data-action="tag" data-tag="${esc(v)}">${esc(l)}</button>`).join('')}</div>
-      <select class="select-sm" id="sort" aria-label="Sort by">${Object.entries(SORTS).map(([k, [l]]) => `<option value="${k}" ${k === f.sort ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+      <select class="select-sm" id="sort" aria-label="Sort by">${Object.entries(SORTS).filter(([k]) => k !== 'protein' || S.recipes.some(known)).map(([k, [l]]) => `<option value="${k}" ${k === f.sort ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
     <div id="grid"></div></div>`;
   $('#q').addEventListener('input', (e) => { f.q = e.target.value; drawRecipeGrid(); });
   $('#sort').addEventListener('change', (e) => { f.sort = e.target.value; drawRecipeGrid(); });
@@ -318,6 +333,7 @@ async function renderRecipe(id, servings) {
         ${r.description ? `<p class="prose">${esc(r.description)}</p>` : ''}
         ${r.tags.length ? `<div class="tags">${r.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</div>` : ''}
         ${sourceHTML(r.source)}
+        ${known(r) ? `<dl class="macros" aria-label="Nutrition per serving">${MACROS.map(([k, l, u]) => `<div><dt>${l}</dt><dd>${r[k] == null ? '–' : Math.round(r[k]) + (u === 'g' ? 'g' : '')}</dd></div>`).join('')}</dl><span class="small muted">Per serving</span>` : ''}
         <div class="row">
           <button type="button" class="btn btn-primary" data-action="plan-recipe">Add to plan</button>
           <a class="btn" href="#cook/${r.id}/${r.for}">Start cooking</a>
@@ -362,6 +378,9 @@ async function renderEdit(id) {
         ${field('Other tags', `<input id="r-tags" value="${esc(r.tags.filter((t) => !isType(t)).join(', '))}" autocomplete="off" placeholder="e.g. quick, chicken, batch cook">`)}
         ${S.meta.tags.some((t) => !isType(t)) ? `<div class="row">${S.meta.tags.filter((t) => !isType(t)).map((t) => `<button type="button" class="chip" data-addtag="${esc(t)}">+ ${esc(t)}</button>`).join('')}</div>` : ''}
         ${field('Where it\'s from', `<input id="r-source" value="${esc(r.source)}" autocomplete="off" placeholder="A web link, a book, Mum">`)}
+        ${S.meta.nutrition ? `<div class="field" role="group" aria-label="Nutrition per serving"><span>Nutrition per serving (optional)</span>
+          <div class="field-row macro-row">${MACROS.map(([k, l, u]) => field(`${l}${u === 'g' ? ' (g)' : ''}`, `<input id="r-${k}" type="number" inputmode="decimal" min="0" max="10000" step="any" value="${r[k] ?? ''}">`)).join('')}</div>
+          ${id && /^https?:/.test(r.source) ? '<div><button type="button" class="btn btn-sm" id="r-lookup">Get these from the website</button></div>' : ''}</div>` : ''}
         <div class="photos">${draft?.photo_url ? `<span class="photo" id="web-photo"><img src="${esc(draft.photo_url)}" alt="Photo from the website" referrerpolicy="no-referrer"><button type="button" class="del" id="drop-photo" aria-label="Don't use this photo">${icon('x', 14)}</button></span>` : ''}${r.photos.map((p) => `<span class="photo"${bg(p)}><button type="button" class="del" data-action="del-photo" data-id="${p}" aria-label="Delete photo">${icon('x', 14)}</button></span>`).join('')}
           <label class="photo-add">${icon('camera')}<span id="photo-label">Add photos</span><input id="r-photos" type="file" accept="image/*" multiple></label></div>
       </div>
@@ -390,6 +409,17 @@ async function renderEdit(id) {
   };
   $('#r-ings').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => preview().catch(() => {}), 350); });
   preview().catch(() => {});
+  $('#r-lookup')?.addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    btn.disabled = true;
+    try {
+      const got = await post('import', { url: val('r-source') });
+      if (MACROS.some(([k]) => got[k] != null)) {
+        MACROS.forEach(([k]) => { if (got[k] != null && $(`#r-${k}`)) $(`#r-${k}`).value = got[k]; });
+        toast('Filled in. Press Save recipe to keep them');
+      } else toast('That page doesn\'t list its nutrition', true);
+    } catch (err) { fail(err); } finally { btn.disabled = false; }
+  });
   $('#drop-photo')?.addEventListener('click', () => $('#web-photo').remove());
   $('#r-photos').addEventListener('change', (e) => { $('#photo-label').textContent = e.target.files.length ? `${plural(e.target.files.length, 'photo')} to add` : 'Add photos'; });
   $('#edit').addEventListener('click', (e) => {
@@ -408,6 +438,7 @@ async function renderEdit(id) {
     btn.disabled = true;
     const data = { name: val('r-name'), description: val('r-desc'), servings: +val('r-serv') || 1, prep_min: Math.round(+val('r-prep')) || 0, cook_min: Math.round(+val('r-cook')) || 0,
       ingredients: val('r-ings'), steps: val('r-steps'), notes: val('r-notes'), source: val('r-source'), tags: [...$$('#edit [data-type].on').map((b) => b.dataset.type), ...val('r-tags').split(',')] };
+    MACROS.forEach(([k]) => { const el = $(`#r-${k}`); data[k] = el ? (el.value === '' ? null : +el.value) : r[k] ?? null; });
     const files = [...$('#r-photos').files];
     let photoError = '';
     try {

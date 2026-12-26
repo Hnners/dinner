@@ -25,7 +25,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 logging.getLogger("httpx").setLevel(logging.WARNING)
 log = logging.getLogger("dinner")
 
-VERSION = "0.4.0"
+VERSION = "0.5.0"
 HERE = os.path.dirname(__file__)
 
 
@@ -46,7 +46,7 @@ DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sun
 TYPES = ["Meal", "Dessert", "Snack", "Breakfast", "Side", "Baking", "Drink"]
 SLOTS = ["breakfast", "lunch", "dinner", "snack"]
 SLOT_ORDER = "CASE p.slot WHEN 'breakfast' THEN 0 WHEN 'lunch' THEN 1 WHEN 'dinner' THEN 2 ELSE 3 END"
-DEFAULTS = {"week_starts": "monday", "default_servings": 2, "publish_sensors": True,
+DEFAULTS = {"week_starts": "monday", "default_servings": 2, "publish_sensors": True, "show_nutrition": True,
             "max_upload_mb": 25, "photo_max_px": 2048}
 
 
@@ -113,7 +113,7 @@ async def meta(request: Request):
             JOIN recipe_tags x ON x.tag_id = t.id ORDER BY t.name COLLATE NOCASE""")]
         n = db.row(con, "SELECT COUNT(*) AS n FROM recipes")["n"]
     today = date.today()
-    return {"version": VERSION, "user": user_of(request), "tags": tags, "types": TYPES, "recipes": n, "aisles": ing.AISLES,
+    return {"version": VERSION, "user": user_of(request), "tags": tags, "types": TYPES, "recipes": n, "nutrition": options()["show_nutrition"], "aisles": ing.AISLES,
             "today": today.isoformat(), "week": week_of(today).isoformat(),
             "default_servings": options()["default_servings"]}
 
@@ -131,6 +131,11 @@ class RecipeIn(BaseModel):
     notes: str = ""
     source: str = ""
     tags: List[str] = []
+    # per serving
+    kcal: Optional[float] = Field(None, ge=0, le=10000)
+    protein: Optional[float] = Field(None, ge=0, le=10000)
+    carbs: Optional[float] = Field(None, ge=0, le=10000)
+    fat: Optional[float] = Field(None, ge=0, le=10000)
 
 
 def decorate(con, recipes):
@@ -164,6 +169,7 @@ async def list_recipes():
     with db.connect() as con:
         recipes = decorate(con, db.rows(con, """
             SELECT id, name, description, servings, prep_min, cook_min, favourite, ingredients, source,
+              kcal, protein, carbs, fat,
               (SELECT MAX(date) FROM plan WHERE recipe_id = r.id AND date <= ?) AS last_had
             FROM recipes r ORDER BY name COLLATE NOCASE""", (date.today().isoformat(),)))
     return recipes
@@ -174,7 +180,8 @@ def _values(body: RecipeIn):
     if not name:
         raise HTTPException(400, "Give the recipe a name")
     return (name, body.description.strip(), body.servings, body.prep_min, body.cook_min,
-            body.ingredients.strip(), body.steps.strip(), body.notes.strip(), body.source.strip())
+            body.ingredients.strip(), body.steps.strip(), body.notes.strip(), body.source.strip(),
+            body.kcal, body.protein, body.carbs, body.fat)
 
 
 @app.post("/api/recipes")
@@ -182,7 +189,7 @@ async def create_recipe(body: RecipeIn, request: Request):
     values = _values(body)
     with db.connect() as con:
         rid = con.execute("""INSERT INTO recipes(name, description, servings, prep_min, cook_min, ingredients, steps,
-            notes, source, created_by) VALUES(?,?,?,?,?,?,?,?,?,?)""", (*values, user_of(request))).lastrowid
+            notes, source, kcal, protein, carbs, fat, created_by) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)""", (*values, user_of(request))).lastrowid
         set_tags(con, rid, body.tags)
     return {"id": rid}
 
@@ -207,7 +214,7 @@ async def update_recipe(recipe_id: int, body: RecipeIn):
     with db.connect() as con:
         need(db.row(con, "SELECT id FROM recipes WHERE id=?", (recipe_id,)), "Recipe not found")
         con.execute("""UPDATE recipes SET name=?, description=?, servings=?, prep_min=?, cook_min=?, ingredients=?,
-            steps=?, notes=?, source=?, updated_at=datetime('now') WHERE id=?""", (*values, recipe_id))
+            steps=?, notes=?, source=?, kcal=?, protein=?, carbs=?, fat=?, updated_at=datetime('now') WHERE id=?""", (*values, recipe_id))
         set_tags(con, recipe_id, body.tags)
     return {"ok": True}
 
@@ -387,6 +394,7 @@ class PlanIn(BaseModel):
 def plan_between(con, start: date, end: date):
     entries = db.rows(con, f"""
         SELECT p.*, COALESCE(r.name, p.title) AS name, r.prep_min + r.cook_min AS total_min,
+               r.kcal, r.protein, r.carbs, r.fat,
                (SELECT MIN(id) FROM photos WHERE recipe_id = r.id) AS photo
         FROM plan p LEFT JOIN recipes r ON r.id = p.recipe_id
         WHERE p.date BETWEEN ? AND ? ORDER BY p.date, {SLOT_ORDER}, p.id""", (start.isoformat(), end.isoformat()))
@@ -649,6 +657,7 @@ def sensors():
     if recipe:
         attrs.update(servings=main["servings"], prep_minutes=recipe["prep_min"], cook_minutes=recipe["cook_min"],
                      total_minutes=recipe["prep_min"] + recipe["cook_min"], note=main["note"],
+                     **({k: main[k] for k in ("kcal", "protein", "carbs", "fat") if main[k] is not None} if options()["show_nutrition"] else {}),
                      ingredients=[ing.scaled(p, main["servings"] / recipe["servings"])
                                   for p in ing.parse_text(recipe["ingredients"]) if not p["heading"]][:60])
     return [

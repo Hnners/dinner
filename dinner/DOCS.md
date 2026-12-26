@@ -24,6 +24,15 @@ Tap one or more types on a recipe (*Meal*, *Dessert*, *Snack*…) and add any ta
 by commas. Both appear as filters on the Recipes page once a recipe uses them. The random dinner
 button on the plan only picks recipes marked *Meal*, or with no type.
 
+### Nutrition
+
+Each recipe can have calories, protein, carbs and fat **per serving**. Imports fill these in when the
+website lists them. For a recipe you imported before 0.5.0, edit it and press **Get these from the
+website**. Otherwise type them in. They aren't worked out from the ingredients.
+
+The plan adds up each day **per person**, assuming one serving of each meal. If a meal has no figures
+the day says so, because the real total will be higher.
+
 ### Importing
 
 Press **Import** on the Recipes page and paste a link. The recipe opens in the normal form with its
@@ -74,6 +83,7 @@ Ingredients only add together when they're called the same thing: *onions* and *
 | `week_starts` | `monday` | First day of the week. Set it to your shopping day so each list covers one shop. |
 | `default_servings` | 2 | Servings used when you plan a meal |
 | `publish_sensors` | true | Publish the sensors below to Home Assistant |
+| `show_nutrition` | true | Show calories and macros. Turning it off hides them but keeps the figures |
 | `max_upload_mb` | 25 | Largest photo accepted |
 | `photo_max_px` | 2048 | Photos are shrunk to fit this size |
 
@@ -83,7 +93,7 @@ Changing `week_starts` later clears the ticks on the current list.
 
 | Sensor | State | Attributes |
 | --- | --- | --- |
-| `sensor.dinner_tonight` | Tonight's dinner, or `Nothing planned` | `planned`, `tomorrow`, `week`, and for a recipe `servings`, `prep_minutes`, `cook_minutes`, `total_minutes`, `ingredients`, `note` |
+| `sensor.dinner_tonight` | Tonight's dinner, or `Nothing planned` | `planned`, `tomorrow`, `week`, and for a recipe `servings`, `prep_minutes`, `cook_minutes`, `total_minutes`, `ingredients`, `note`, and `kcal`, `protein`, `carbs`, `fat` per serving if known |
 | `sensor.dinner_shopping_list` | Number of things left to get | `items` |
 
 For example, a reminder in the afternoon:

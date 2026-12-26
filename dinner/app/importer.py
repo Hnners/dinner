@@ -204,6 +204,45 @@ def _image(v, base):
     return ""
 
 
+def _amount(v):
+    """'35 grams protein' -> 35.0"""
+    m = re.search(r"\d[\d,]*(?:\.\d+)?|\.\d+", text(v))
+    n = float(m.group().replace(",", "")) if m else None
+    return n if n is not None and n <= 10000 else None
+
+
+def _calories(v):
+    s = text(v)
+    m = re.search(r"([\d.,]+)\s*(?:k?cal)", s, re.I)
+    if m:
+        return _amount(m.group(1))
+    n = _amount(s)
+    return round(n / 4.184) if n is not None and re.search(r"kj|kilojoule", s, re.I) else n
+
+
+def _nutrition(n):
+    n = next((x for x in _listed(n) if isinstance(x, dict)), {})
+    return {"kcal": _calories(n.get("calories")), "protein": _amount(n.get("proteinContent")),
+            "carbs": _amount(n.get("carbohydrateContent")), "fat": _amount(n.get("fatContent"))}
+
+
+_LABELS = {"kcal": r"kcals?|calories|energy", "protein": "protein", "carbs": r"carbs?|carbohydrates?", "fat": r"(?:total )?fat"}
+
+
+def _nutrition_line(s):
+    """('protein', 35.0) from a line that is only that: 'protein 35g', '35g protein' or '431kcal'."""
+    s = re.sub(r"^[\d.,]+\s*kj\s*/\s*", "", s.strip(), flags=re.I)
+    num = r"(\d[\d,]*(?:\.\d+)?)"
+    for k, label in _LABELS.items():
+        unit = r"\s*k?cals?" if k == "kcal" else r"\s*(?:g|grams)"
+        m = (re.fullmatch(rf"(?:{label})\s*:?\s*{num}(?:{unit})?", s, re.I)
+             or re.fullmatch(rf"{num}\s*(?:{label})", s, re.I) if k == "kcal"
+             else re.fullmatch(rf"(?:{label})\s*:?\s*{num}{unit}", s, re.I) or re.fullmatch(rf"{num}{unit}\s*(?:of )?(?:{label})", s, re.I))
+        if m:
+            return k, _amount(m.group(1))
+    return None
+
+
 _TYPES = [("Dessert", "desserts?|puddings?|sweets?"), ("Snack", "snacks?|canap[eé]s?|nibbles"), ("Breakfast", "breakfasts?|brunch"),
           ("Side", "sides?|side dish(?:es)?|accompaniments?"), ("Baking", "baking|bakes?|cakes?|biscuits?|cookies?|breads?"),
           ("Drink", "drinks?|cocktails?|beverages?|smoothies?"),
@@ -240,6 +279,7 @@ def read_page(page, url):
             "prep_min": prep, "cook_min": cook, "ingredients": "\n".join(_heading(x) for x in lines if x),
             "steps": "\n".join(_steps(r.get("recipeInstructions"))), "notes": "", "source": url,
             "photo_url": _image(r.get("image"), url) or _image(p.image, url), "words": words,
+            **_nutrition(r.get("nutrition")),
             "category": ", ".join(text(c) for c in _listed(r.get("recipeCategory")))}
 
 
@@ -262,6 +302,20 @@ def read_text(raw):
     lines = [x for x in (_clean_line(s) for s in raw.splitlines()) if x]
     if not lines:
         raise ImportFailed("Paste the recipe's text first")
+    # A label on one line with its number on the next: "protein" / "35g"
+    joined = []
+    for s in lines:
+        if joined and re.fullmatch("|".join(_LABELS.values()), joined[-1], re.I) and re.fullmatch(r"[\d.,]+\s*(?:g|kcal)?", s, re.I):
+            joined[-1] += " " + s
+        else:
+            joined.append(s)
+    macros, lines = dict.fromkeys(_LABELS), []
+    for s in joined:
+        hits = [_nutrition_line(x) for x in re.split(r"[,;|•](?!\d)", s) if x.strip()]
+        for k, v in filter(None, hits):
+            macros[k] = v if macros[k] is None else macros[k]
+        if not hits or None in hits:
+            lines.append(s)
     part, parts = "top", {"top": [], "ings": [], "steps": [], "notes": [], "end": []}
     for s in lines:
         for name, rx in (("ings", H_INGS), ("steps", H_STEPS), ("notes", H_NOTES), ("end", H_END)):
@@ -299,4 +353,4 @@ def read_text(raw):
     return {"name": plain[0][:120] if plain else "", "description": next((s for s in plain[1:] if len(s) > 40), "")[:600],
             "servings": servings(serves.group(1)) if serves else None, "prep_min": prep, "cook_min": cook or (0 if prep else after("total")),
             "ingredients": "\n".join(_heading(s) for s in parts["ings"] if not META.match(s)), "steps": "\n".join(parts["steps"]),
-            "notes": "\n".join(parts["notes"]), "source": "", "photo_url": "", "words": []}
+            "notes": "\n".join(parts["notes"]), "source": "", "photo_url": "", "words": [], **macros}

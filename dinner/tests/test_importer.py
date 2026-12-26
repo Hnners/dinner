@@ -156,3 +156,27 @@ def test_import_sets_type_once(c, monkeypatch):
         return url, "text/html", page({**RECIPE, "recipeCategory": ["Dessert"], "keywords": "dessert"}).encode()
     monkeypatch.setattr(importer, "fetch", fake)
     assert c.post("/api/import", json={"url": "https://e.com/x"}).json()["tags"] == ["Dessert"]
+
+
+@pytest.mark.parametrize("n,want", [
+    ({"@type": "NutritionInformation", "calories": "624 calories", "fatContent": "25 grams fat", "saturatedFatContent": "10 grams", "carbohydrateContent": "58 grams carbohydrates", "proteinContent": "35 grams protein"}, (624, 35, 58, 25)),
+    ({"calories": "2,611 kJ"}, (624, None, None, None)),
+    ({"calories": "2611 kJ / 1,024 kcal", "proteinContent": "7.5g"}, (1024, 7.5, None, None)),
+    ({"calories": 300, "fatContent": ""}, (300, None, None, None)),
+    ([], (None,) * 4), (None, (None,) * 4), ("lots", (None,) * 4),
+])
+def test_nutrition_from_a_page(n, want):
+    r = importer.read_page(page({**RECIPE, "nutrition": n}), "https://e.com")
+    assert (r["kcal"], r["protein"], r["carbs"], r["fat"]) == want
+
+
+@pytest.mark.parametrize("block", [
+    "kcal 431\nfat 6.5g\nsaturates 2g\ncarbs 70g\nsugars 15g\nprotein 30g",
+    "kcal\n431\nfat\n6.5g\nsaturates\n2g\ncarbs\n70g\nprotein\n30g",
+    "1,803kJ / 431kcal\n30g protein\n70g carbohydrate, of which 15g sugars\n6.5g fat, of which 2g saturates",
+    "431 calories, 30g protein, 70g carbs, 6.5g fat",
+])
+def test_nutrition_from_pasted_text(block):
+    r = importer.read_text(f"Stew\nServes 2\nNutrition: per serving\n{block}\nIngredients\n200g low fat yoghurt\n50g protein powder\nMethod\nMix.")
+    assert (r["kcal"], r["protein"], r["carbs"], r["fat"]) == (431, 30, 70, 6.5)
+    assert r["ingredients"].splitlines() == ["200g low fat yoghurt", "50g protein powder"]

@@ -209,3 +209,22 @@ def test_rolling_again_replaces_the_dinner(c):
     entries = c.get("/api/plan").json()["days"][2]["entries"]
     assert [(x["name"], x["servings"], x["note"]) for x in entries] == [("B", 5, "")]
     assert c.post("/api/plan/random", json={"date": day(2), "replace": 999}).status_code == 404
+
+
+def test_nutrition_is_kept_and_reaches_the_plan(c):
+    a = recipe(c, "A", "", kcal=500, protein=30.5, carbs=0)
+    r = c.get(f"/api/recipes/{a}?servings=8").json()
+    assert (r["kcal"], r["protein"], r["carbs"], r["fat"]) == (500, 30.5, 0, None)  # per serving, so never scaled
+    plan(c, a, 0)
+    assert c.get("/api/plan").json()["days"][0]["entries"][0]["protein"] == 30.5
+    assert c.post("/api/recipes", json={"name": "x", "kcal": -1}).status_code == 422
+
+
+def test_upgrades_an_older_database(c):
+    a = recipe(c, "Old one", "1 onion")
+    with db.connect() as con:
+        for col in ("kcal", "protein", "carbs", "fat"):
+            con.execute(f"ALTER TABLE recipes DROP COLUMN {col}")
+    db.init(), db.init()
+    r = c.get(f"/api/recipes/{a}").json()
+    assert (r["name"], r["kcal"]) == ("Old one", None)

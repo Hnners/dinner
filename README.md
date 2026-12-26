@@ -10,6 +10,7 @@ list that writes itself, in its own sidebar panel.
 - **Recipes** with ingredients, method, photos, tags, favourites and search. Servings scale the amounts.
 - **Import** from recipe websites by link, or by pasting the text
 - **Meal plan** for the week, with recipes or quick entries like *Leftovers* and *Takeaway*
+- **Macros** per serving, imported where the site lists them, with daily totals per person
 - **Shopping list** built from the plan: matching ingredients added together, grouped by aisle, with
   your own extras and a list of things you always have in
 - **Cooking view** with large text for a phone or tablet in the kitchen

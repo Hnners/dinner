@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0
+
+- Calories, protein, carbs and fat per serving. Imports fill them in where the website lists them,
+  and **Get these from the website** does the same for recipes imported earlier.
+- Daily totals per person on the plan, and a *Most protein* sort on the Recipes page.
+- `show_nutrition` option to hide all of it.
+
 ## 0.4.0
 
 - Dice button on each day to pick a random dinner that isn't already on that week's plan, and
