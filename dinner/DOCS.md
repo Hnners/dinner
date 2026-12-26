@@ -18,6 +18,18 @@ Type or paste the ingredients **one per line**, the way you'd write them down:
 A line starting with `#` (or ending with `:`) is a heading. As you type, the panel underneath shows
 how the shopping list will read each line, so you can spot anything it has misunderstood.
 
+### Importing
+
+Press **Import** on the Recipes page and paste a link. The recipe opens in the normal form with its
+photo, times and servings filled in. Nothing is saved until you press **Save recipe**.
+
+It works on sites that include a machine-readable copy of the recipe, which most big ones do. Some
+sites refuse, need a login, or don't include one. For those, open **Or paste the recipe's text** and
+paste it from the title to the end of the method. It looks for the words *Ingredients* and *Method*.
+
+Sub-headings such as *For the sauce* are often missing from what sites provide, so add them back
+with `#` if you want them. American cup measurements are left as they are.
+
 On a recipe, **–** and **+** change the servings and scale the ingredients. Amounts written into the
 method aren't changed.
 

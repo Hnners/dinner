@@ -8,6 +8,7 @@ list that writes itself, in its own sidebar panel.
 ## Features
 
 - **Recipes** with ingredients, method, photos, tags, favourites and search. Servings scale the amounts.
+- **Import** from recipe websites by link, or by pasting the text
 - **Meal plan** for the week, with recipes or quick entries like *Leftovers* and *Takeaway*
 - **Shopping list** built from the plan: matching ingredients added together, grouped by aisle, with
   your own extras and a list of things you always have in
@@ -40,6 +41,7 @@ Then open <http://localhost:8099>. To test the sensors, add
 dinner/
   config.yaml          add-on manifest
   app/ingredients.py   reads, scales and adds up ingredients
+  app/importer.py      reads recipes from web pages and pasted text
   app/main.py          FastAPI API and sensors
   app/db.py            SQLite schema
   app/ha.py            Home Assistant API

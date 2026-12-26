@@ -4,7 +4,7 @@
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const view = $('#view');
-const S = { meta: null, recipes: [], find: { q: '', tag: '', sort: 'name' }, plan: null, shop: null, recipe: null };
+const S = { meta: null, recipes: [], find: { q: '', tag: '', sort: 'name' }, plan: null, shop: null, recipe: null, draft: null };
 const QUICK = ['Leftovers', 'Takeaway', 'Eating out', 'Freezer dive'];
 const SLOTS = { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', snack: 'Snack' };
 
@@ -153,7 +153,7 @@ async function renderPlan(week) {
       </section>`).join('')}</div>
     ${S.recipes.length ? `<div class="tray-wrap stack" style="gap:8px"><h2 class="sub">Drag a recipe onto a day</h2>
       <div class="tray">${[...S.recipes].sort((a, b) => b.favourite - a.favourite || (a.last_had || '').localeCompare(b.last_had || '')).map((r) => `<div class="tray-item" draggable="true" data-recipe="${r.id}">${icon('dish', 18)}<span>${esc(r.name)}</span></div>`).join('')}</div></div>`
-    : `<div class="empty"><div><strong>No recipes yet.</strong><br>Add a few and you can drop them onto days, and the shopping list writes itself.</div><a class="btn btn-primary" href="#new">Add your first recipe</a></div>`}
+    : `<div class="empty"><div><strong>No recipes yet.</strong><br>Add a few and you can drop them onto days, and the shopping list writes itself.</div><div class="row"><button type="button" class="btn btn-primary" data-action="import">Import from a website</button><a class="btn" href="#new">Type one in</a></div></div>`}
   </div>`;
 }
 
@@ -264,12 +264,12 @@ function drawRecipeGrid() {
 function renderRecipes() {
   const f = S.find;
   if (!S.recipes.length) {
-    view.innerHTML = `<div class="empty">${icon('dish', 48, 1.5)}<div><strong>No recipes yet.</strong><br>Type or paste in one you cook all the time. It only takes a minute.</div><a class="btn btn-primary" href="#new">Add a recipe</a></div>`;
+    view.innerHTML = `<div class="empty">${icon('dish', 48, 1.5)}<div><strong>No recipes yet.</strong><br>Bring one in from a website, or type in one you cook all the time.</div><div class="row"><button type="button" class="btn btn-primary" data-action="import">Import from a website</button><a class="btn" href="#new">Type one in</a></div></div>`;
     return;
   }
   if (f.tag && f.tag !== '*' && !S.meta.tags.includes(f.tag)) f.tag = '';
   view.innerHTML = `<div class="stack">
-    <div class="section-head"><h1 class="section">Recipes</h1><a class="btn btn-primary" href="#new">${icon('plus', 18)} New recipe</a></div>
+    <div class="section-head"><h1 class="section">Recipes</h1><div class="row"><button type="button" class="btn" data-action="import">Import</button><a class="btn btn-primary" href="#new">${icon('plus', 18)} New recipe</a></div></div>
     <label class="searchbar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
       <input id="q" type="search" value="${esc(f.q)}" placeholder="Search by name, tag or ingredient" autocomplete="off" aria-label="Search recipes"></label>
     <div class="filters"><div class="chips">${[['', 'All'], ['*', 'Favourites'], ...S.meta.tags.map((t) => [t, t])].map(([v, l]) => `<button type="button" class="chip ${f.tag === v ? 'on' : ''}" aria-pressed="${f.tag === v}" data-action="tag" data-tag="${esc(v)}">${esc(l)}</button>`).join('')}</div>
@@ -325,9 +325,12 @@ async function renderRecipe(id, servings) {
 }
 
 async function renderEdit(id) {
-  const r = id ? await api(`recipes/${id}`) : { name: '', description: '', servings: S.meta.default_servings, prep_min: '', cook_min: '', ingredients: '', steps: '', notes: '', source: '', tags: [], photos: [] };
+  const draft = id ? null : S.draft;
+  S.draft = null;
+  const r = draft ? { ...draft, photos: [] } : id ? await api(`recipes/${id}`) : { name: '', description: '', servings: S.meta.default_servings, prep_min: '', cook_min: '', ingredients: '', steps: '', notes: '', source: '', tags: [], photos: [] };
   view.innerHTML = `<form id="edit" class="stack" novalidate>
-    <h1 class="section">${id ? 'Edit recipe' : 'New recipe'}</h1>
+    <h1 class="section">${id ? 'Edit recipe' : draft ? 'Check it over' : 'New recipe'}</h1>
+    ${draft ? `<p class="callout">Not saved yet. Check the ingredients read properly, then press Save recipe.${draft.existing ? ` <strong>You already have this one:</strong> <a href="#recipe/${draft.existing.id}">${esc(draft.existing.name)}</a>.` : ''}</p>` : ''}
     <div class="edit-cols">
       <div class="panel">
         ${field('Name', `<input id="r-name" value="${esc(r.name)}" autocomplete="off" placeholder="e.g. Cottage pie">`)}
@@ -340,7 +343,7 @@ async function renderEdit(id) {
         ${field('Tags', `<input id="r-tags" value="${esc(r.tags.join(', '))}" autocomplete="off" placeholder="e.g. quick, chicken, batch cook">`)}
         ${S.meta.tags.length ? `<div class="row">${S.meta.tags.map((t) => `<button type="button" class="chip" data-addtag="${esc(t)}">+ ${esc(t)}</button>`).join('')}</div>` : ''}
         ${field('Where it\'s from', `<input id="r-source" value="${esc(r.source)}" autocomplete="off" placeholder="A web link, a book, Mum">`)}
-        <div class="photos">${r.photos.map((p) => `<span class="photo"${bg(p)}><button type="button" class="del" data-action="del-photo" data-id="${p}" aria-label="Delete photo">${icon('x', 14)}</button></span>`).join('')}
+        <div class="photos">${draft?.photo_url ? `<span class="photo" id="web-photo"><img src="${esc(draft.photo_url)}" alt="Photo from the website" referrerpolicy="no-referrer"><button type="button" class="del" id="drop-photo" aria-label="Don't use this photo">${icon('x', 14)}</button></span>` : ''}${r.photos.map((p) => `<span class="photo"${bg(p)}><button type="button" class="del" data-action="del-photo" data-id="${p}" aria-label="Delete photo">${icon('x', 14)}</button></span>`).join('')}
           <label class="photo-add">${icon('camera')}<span id="photo-label">Add photos</span><input id="r-photos" type="file" accept="image/*" multiple></label></div>
       </div>
       <div class="panel">
@@ -368,6 +371,7 @@ async function renderEdit(id) {
   };
   $('#r-ings').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => preview().catch(() => {}), 350); });
   preview().catch(() => {});
+  $('#drop-photo')?.addEventListener('click', () => $('#web-photo').remove());
   $('#r-photos').addEventListener('change', (e) => { $('#photo-label').textContent = e.target.files.length ? `${plural(e.target.files.length, 'photo')} to add` : 'Add photos'; });
   $('#edit').addEventListener('click', (e) => {
     const t = e.target.closest('[data-addtag]');
@@ -384,9 +388,14 @@ async function renderEdit(id) {
     const data = { name: val('r-name'), description: val('r-desc'), servings: +val('r-serv') || 1, prep_min: Math.round(+val('r-prep')) || 0, cook_min: Math.round(+val('r-cook')) || 0,
       ingredients: val('r-ings'), steps: val('r-steps'), notes: val('r-notes'), source: val('r-source'), tags: val('r-tags').split(',') };
     const files = [...$('#r-photos').files];
+    let photoError = '';
     try {
       const rid = id || (await post('recipes', data)).id;
       if (id) await put(`recipes/${id}`, data);
+      if (draft?.photo_url && $('#web-photo')) {
+        toast('Fetching the photo…');
+        try { await post(`recipes/${rid}/photo-from-web`, { url: draft.photo_url }); } catch (err) { photoError = err.message; }
+      }
       if (files.length) {
         const fd = new FormData();
         files.forEach((f) => fd.append('files', f));
@@ -394,11 +403,40 @@ async function renderEdit(id) {
         try { await api(`recipes/${rid}/photos`, { method: 'POST', form: fd }); } catch (err) { fail(new Error(`Recipe saved, but not the photos: ${err.message}`)); await refreshShared(); location.hash = `#recipe/${rid}`; return; }
       }
       await refreshShared();
-      toast('Saved');
+      if (photoError) toast(`Recipe saved without its photo. ${photoError}`, true); else toast('Saved');
       location.hash = `#recipe/${rid}`;
     } catch (err) { fail(err); btn.disabled = false; }
   });
   if (!id && matchMedia('(pointer: fine)').matches) $('#r-name').focus();
+}
+
+function importModal() {
+  openModal('Import a recipe', `
+    ${field('Link to the recipe', '<input id="i-url" type="url" inputmode="url" autocomplete="off" placeholder="https://www.bbcgoodfood.com/recipes/…">')}
+    <details id="i-more"><summary>Or paste the recipe's text</summary><div class="stack" style="gap:10px;padding-top:12px">
+      <p class="muted small">For sites that won't import. Copy from the title down to the end of the method.</p>
+      ${field('Recipe text', '<textarea id="i-text" rows="9"></textarea>')}</div></details>
+    <p class="err" id="i-err" role="alert" hidden></p>`,
+  '<button type="submit" class="btn btn-primary" id="i-go">Read the recipe</button>', {
+    submit: async () => {
+      const err = $('#i-err');
+      err.hidden = true;
+      $('#i-go').textContent = 'Reading…';
+      try {
+        const draft = await post('import', { url: val('i-url'), text: val('i-text') });
+        if (!$('#modal').open || !$('#i-go')) return; // closed while it was reading
+        S.draft = draft;
+        closeModal();
+        if (location.hash === '#new') route(); else location.hash = '#new';
+      } catch (e) {
+        if (!$('#i-err')) return;
+        err.textContent = e.message;
+        err.hidden = false;
+        if (/paste the/i.test(e.message)) $('#i-more').open = true;
+      } finally { if ($('#i-go')) $('#i-go').textContent = 'Read the recipe'; }
+    },
+  });
+  $('#i-url').focus();
 }
 
 /* ------------------------------------------------------------------ cooking view */
@@ -536,6 +574,7 @@ const ACTIONS = {
   'close-modal': closeModal,
   'add-meal': (el) => mealModal({ date: el.dataset.date }),
   'edit-meal': (el) => mealModal({ entry: S.plan.days.flatMap((d) => d.entries).find((e) => e.id === +el.dataset.id) }),
+  import: importModal,
   'plan-recipe': () => mealModal({ date: S.meta.today, recipe: S.recipe }),
   surprise: async () => {
     // Pick from the half you've gone longest without

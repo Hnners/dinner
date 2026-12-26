@@ -17,14 +17,14 @@ from fastapi.staticfiles import StaticFiles
 from PIL import Image, ImageOps, UnidentifiedImageError
 from pydantic import BaseModel, Field
 
-from . import db, ha
+from . import db, ha, importer
 from . import ingredients as ing
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 logging.getLogger("httpx").setLevel(logging.WARNING)
 log = logging.getLogger("dinner")
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 HERE = os.path.dirname(__file__)
 
 
@@ -160,7 +160,7 @@ async def list_recipes():
     """Every recipe, without the method. The page searches and filters this itself."""
     with db.connect() as con:
         recipes = decorate(con, db.rows(con, """
-            SELECT id, name, description, servings, prep_min, cook_min, favourite, ingredients,
+            SELECT id, name, description, servings, prep_min, cook_min, favourite, ingredients, source,
               (SELECT MAX(date) FROM plan WHERE recipe_id = r.id AND date <= ?) AS last_had
             FROM recipes r ORDER BY name COLLATE NOCASE""", (date.today().isoformat(),)))
     return recipes
@@ -248,6 +248,45 @@ async def parse_preview(body: ParseIn):
     return out
 
 
+# --------------------------------------------------------------------------- importing
+
+class ImportIn(BaseModel):
+    url: str = ""
+    text: str = ""
+
+
+def _same_page(a, b):
+    def norm(u):
+        return re.sub(r"^https?://(?:www\.)?|[?#].*$|/+$", "", u.strip().lower())
+    return bool(norm(a)) and norm(a) == norm(b)
+
+
+@app.post("/api/import")
+async def import_recipe(body: ImportIn):
+    """Read a recipe from a link or pasted text and hand it back to be checked. Nothing is saved here."""
+    try:
+        if body.text.strip():
+            r = importer.read_text(body.text[:100_000])
+            r["source"] = body.url.strip()
+        else:
+            # People share "Look at this https://..." as often as a bare link
+            m = re.search(r"https?://\S+", body.url)
+            url = m.group() if m else f"https://{body.url.strip()}" if re.fullmatch(r"[\w-]+(\.[\w-]+)+(/\S*)?", body.url.strip()) else ""
+            if not url:
+                raise importer.ImportFailed("Paste a web link, starting with https://")
+            final, kind, raw = await importer.fetch(url, 8 * 1024 * 1024)
+            r = await asyncio.to_thread(importer.read_page, importer.decode(raw, kind), final)
+    except importer.ImportFailed as e:
+        raise HTTPException(422, str(e))
+    words = r.pop("words")
+    with db.connect() as con:
+        tags = [t["name"] for t in db.rows(con, "SELECT DISTINCT t.name FROM tags t JOIN recipe_tags x ON x.tag_id = t.id")]
+        r["tags"] = [t for t in tags if t.lower() in words]
+        r["existing"] = next((x for x in db.rows(con, "SELECT id, name, source FROM recipes") if _same_page(x["source"], r["source"])), None)
+    r["servings"] = r["servings"] or options()["default_servings"]
+    return r
+
+
 # --------------------------------------------------------------------------- photos
 
 def _save_image(raw: bytes):
@@ -290,6 +329,25 @@ async def upload_photos(recipe_id: int, files: List[UploadFile] = File(...)):
             made.append(con.execute("INSERT INTO photos(recipe_id, stored_name, thumb_name) VALUES(?,?,?)",
                                     (recipe_id, stored, thumb)).lastrowid)
     return {"ids": made}
+
+
+class PhotoUrlIn(BaseModel):
+    url: str
+
+
+@app.post("/api/recipes/{recipe_id}/photo-from-web")
+async def photo_from_web(recipe_id: int, body: PhotoUrlIn):
+    """Keep our own copy of an imported recipe's photo."""
+    with db.connect() as con:
+        need(db.row(con, "SELECT id FROM recipes WHERE id=?", (recipe_id,)), "Recipe not found")
+    try:
+        _, _, raw = await importer.fetch(body.url, int(options()["max_upload_mb"]) * 1024 * 1024)
+    except importer.ImportFailed:
+        raise HTTPException(422, "The website wouldn't hand over the photo")
+    stored, thumb = await asyncio.to_thread(_save_image, raw)
+    with db.connect() as con:
+        return {"id": con.execute("INSERT INTO photos(recipe_id, stored_name, thumb_name) VALUES(?,?,?)",
+                                  (recipe_id, stored, thumb)).lastrowid}
 
 
 @app.get("/api/photos/{photo_id}")

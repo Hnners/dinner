@@ -31,7 +31,9 @@ CONTAINERS = "tins?|cans?|jars?|packs?|packets?|bags?|balls?|tubs?|bottles?|cart
 
 SIZES = "large|medium|small|big|heaped|level|generous|good|rounded"
 PREP = ("chopped|diced|sliced|crushed|grated|peeled|beaten|minced|melted|drained|softened|halved|quartered|"
-        "shredded|trimmed|rinsed|cubed|deseeded|zested|juiced|torn|toasted")
+        "shredded|trimmed|rinsed|cubed|deseeded|zested|juiced|torn|toasted|picked|stoned|pitted|cored|scrubbed|"
+        "removed|separated|squashed|bashed|defrosted|thawed|cut")
+ADVERBS = "finely|roughly|thinly|thickly|freshly|coarsely|lightly|very finely"
 NUM = r"(?:\d+(?:[.,]\d+)?\s*[½¼¾⅓⅔⅛⅜⅝⅞]|\d+\s+\d+/\d+|\d+/\d+|\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?|[½¼¾⅓⅔⅛⅜⅝⅞])"
 UNIT_WORDS = "|".join(sorted(set(MEASURES) | set(COUNTS), key=len, reverse=True))
 
@@ -56,25 +58,19 @@ def number(s):
 
 def _split_note(name):
     """Pull the preparation off the name: 'onions, finely chopped' -> ('onions', 'finely chopped')."""
-    notes = []
-
-    def take(m):
-        notes.append(m.group(1).strip())
-        return " "
-
-    name = re.sub(r"\(([^)]*)\)", take, name)
-    if "," in name:
-        name, rest = name.split(",", 1)
-        notes.append(rest.strip())
-    m = re.search(r"\s+((?:to taste|to serve|to garnish|for frying|for greasing|for dusting|for the pan|at room temperature)\b.*)$", name, re.I)
-    if m:
-        notes.append(m.group(1))
-        name = name[:m.start()]
-    m = re.search(rf"\s+((?:(?:finely|roughly|thinly|freshly|coarsely|lightly)\s+)?(?:{PREP})(?:\s+and\s+(?:{PREP}))?)$", name, re.I)
-    if m:
-        notes.append(m.group(1))
-        name = name[:m.start()]
-    return re.sub(r"\s+", " ", name).strip(" .-"), ", ".join(n for n in notes if n)
+    brackets = re.findall(r"\(([^)]*)\)", name)
+    name = re.sub(r"\s+", " ", re.sub(r"\([^)]*\)", " ", name)).replace(" ,", ",").strip()
+    name, _, rest = name.partition(",")
+    trailing = []
+    for rx in (r"\s+((?:to taste|to serve|to garnish|for frying|for greasing|for dusting|for the pan|at room temperature|plus (?:extra|more|a little))\b.*)$",
+               # "2 onions finely chopped", "2 carrots trimmed and diced", but not "white sliced bread"
+               rf"\s+((?:(?:{ADVERBS})\s+)?(?:{PREP})(?=$|\s+(?:and|or|in|into|to|with|on|at|if|then|lengthways|{ADVERBS})\b).*)$"):
+        m = re.search(rx, name, re.I)
+        if m:
+            trailing.insert(0, m.group(1))
+            name = name[:m.start()]
+    notes = [n.strip() for n in (*trailing, rest, *brackets)]
+    return name.strip(" .-"), ", ".join(n for n in notes if n)
 
 
 def parse(line):
@@ -94,8 +90,11 @@ def parse(line):
                    note=", ".join(x for x in (m.group(1).lower(), note) if x))
         return out
 
-    text = re.sub(r"^an?\s+(?=\S)", "1 ", raw, flags=re.I)
-    text = re.sub(r"^((?:(?:small|large|good|generous)\s+)?(?:handful|pinch|bunch|knob|drizzle|splash|dash)\b)", r"1 \1", text, flags=re.I)
+    # "500g/1lb 2oz beef mince": the metric amount is enough
+    text = re.sub(rf"({NUM}\s*(?:g|kg|ml|l|litres?))\s*/\s*(?:[\d½¼¾⅓⅔⅛./-]+\s*(?:fl\s*oz|oz|lb|pints?|cups?)\b\s*)+", r"\1 ", raw, flags=re.I)
+    text = re.sub(r"^an?\s+(?=\S)", "1 ", text, flags=re.I)
+    text = re.sub(r"^(\d+\s+)?(?:a\s+)?thumb-?\s?size[d]?\s+(?:piece|knob)", lambda m: (m.group(1) or "1 ") + "piece", text, flags=re.I)
+    text = re.sub(r"^((?:(?:small|medium|large|big|good|generous)\s+)?(?:handful|pinch|bunch|pack|knob|drizzle|splash|dash)\b)", r"1 \1", text, flags=re.I)
     m = RE_TIMES.match(text) or RE_SIZED.match(text)
     if m and m.group(4).strip():
         out["qty"] = number(m.group(1)) if m.group(1) else 1.0
