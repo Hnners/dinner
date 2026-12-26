@@ -18,6 +18,12 @@ Type or paste the ingredients **one per line**, the way you'd write them down:
 A line starting with `#` (or ending with `:`) is a heading. As you type, the panel underneath shows
 how the shopping list will read each line, so you can spot anything it has misunderstood.
 
+### Types and tags
+
+Tap one or more types on a recipe (*Meal*, *Dessert*, *Snack*…) and add any tags of your own, separated
+by commas. Both appear as filters on the Recipes page once a recipe uses them. **Surprise me** on the
+plan only picks recipes marked *Meal*, or with no type.
+
 ### Importing
 
 Press **Import** on the Recipes page and paste a link. The recipe opens in the normal form with its

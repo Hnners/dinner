@@ -10,6 +10,8 @@ const SLOTS = { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', snack:
 
 /* ------------------------------------------------------------------ helpers */
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const same = (a, b) => a.toLowerCase() === b.toLowerCase();
+const isType = (t) => S.meta.types.some((x) => same(x, t));
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const bg = (id) => id ? ` style="background-image:url('api/photos/${id}?thumb=1')"` : '';
 const mins = (m) => !m ? '' : m < 60 ? `${m} min` : `${Math.floor(m / 60)} hr${m % 60 ? ` ${m % 60} min` : ''}`;
@@ -272,7 +274,7 @@ function renderRecipes() {
     <div class="section-head"><h1 class="section">Recipes</h1><div class="row"><button type="button" class="btn" data-action="import">Import</button><a class="btn btn-primary" href="#new">${icon('plus', 18)} New recipe</a></div></div>
     <label class="searchbar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
       <input id="q" type="search" value="${esc(f.q)}" placeholder="Search by name, tag or ingredient" autocomplete="off" aria-label="Search recipes"></label>
-    <div class="filters"><div class="chips">${[['', 'All'], ['*', 'Favourites'], ...S.meta.tags.map((t) => [t, t])].map(([v, l]) => `<button type="button" class="chip ${f.tag === v ? 'on' : ''}" aria-pressed="${f.tag === v}" data-action="tag" data-tag="${esc(v)}">${esc(l)}</button>`).join('')}</div>
+    <div class="filters"><div class="chips">${[['', 'All'], ['*', 'Favourites'], ...S.meta.types.flatMap((x) => S.meta.tags.filter((t) => same(x, t))), ...S.meta.tags.filter((t) => !isType(t))].map((t) => Array.isArray(t) ? t : [t, t]).map(([v, l]) => `<button type="button" class="chip ${f.tag === v ? 'on' : ''}" aria-pressed="${f.tag === v}" data-action="tag" data-tag="${esc(v)}">${esc(l)}</button>`).join('')}</div>
       <select class="select-sm" id="sort" aria-label="Sort by">${Object.entries(SORTS).map(([k, [l]]) => `<option value="${k}" ${k === f.sort ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
     <div id="grid"></div></div>`;
   $('#q').addEventListener('input', (e) => { f.q = e.target.value; drawRecipeGrid(); });
@@ -340,8 +342,9 @@ async function renderEdit(id) {
           ${field('Prep (min)', `<input id="r-prep" type="number" inputmode="numeric" min="0" value="${r.prep_min || ''}">`)}
           ${field('Cook (min)', `<input id="r-cook" type="number" inputmode="numeric" min="0" value="${r.cook_min || ''}">`)}
         </div>
-        ${field('Tags', `<input id="r-tags" value="${esc(r.tags.join(', '))}" autocomplete="off" placeholder="e.g. quick, chicken, batch cook">`)}
-        ${S.meta.tags.length ? `<div class="row">${S.meta.tags.map((t) => `<button type="button" class="chip" data-addtag="${esc(t)}">+ ${esc(t)}</button>`).join('')}</div>` : ''}
+        <div class="field" role="group" aria-label="What is it?"><span>What is it?</span><div class="row">${S.meta.types.map((t) => { const on = r.tags.some((x) => same(x, t)); return `<button type="button" class="chip ${on ? 'on' : ''}" aria-pressed="${on}" data-type="${t}">${t}</button>`; }).join('')}</div></div>
+        ${field('Other tags', `<input id="r-tags" value="${esc(r.tags.filter((t) => !isType(t)).join(', '))}" autocomplete="off" placeholder="e.g. quick, chicken, batch cook">`)}
+        ${S.meta.tags.some((t) => !isType(t)) ? `<div class="row">${S.meta.tags.filter((t) => !isType(t)).map((t) => `<button type="button" class="chip" data-addtag="${esc(t)}">+ ${esc(t)}</button>`).join('')}</div>` : ''}
         ${field('Where it\'s from', `<input id="r-source" value="${esc(r.source)}" autocomplete="off" placeholder="A web link, a book, Mum">`)}
         <div class="photos">${draft?.photo_url ? `<span class="photo" id="web-photo"><img src="${esc(draft.photo_url)}" alt="Photo from the website" referrerpolicy="no-referrer"><button type="button" class="del" id="drop-photo" aria-label="Don't use this photo">${icon('x', 14)}</button></span>` : ''}${r.photos.map((p) => `<span class="photo"${bg(p)}><button type="button" class="del" data-action="del-photo" data-id="${p}" aria-label="Delete photo">${icon('x', 14)}</button></span>`).join('')}
           <label class="photo-add">${icon('camera')}<span id="photo-label">Add photos</span><input id="r-photos" type="file" accept="image/*" multiple></label></div>
@@ -374,6 +377,8 @@ async function renderEdit(id) {
   $('#drop-photo')?.addEventListener('click', () => $('#web-photo').remove());
   $('#r-photos').addEventListener('change', (e) => { $('#photo-label').textContent = e.target.files.length ? `${plural(e.target.files.length, 'photo')} to add` : 'Add photos'; });
   $('#edit').addEventListener('click', (e) => {
+    const type = e.target.closest('[data-type]');
+    if (type) type.setAttribute('aria-pressed', type.classList.toggle('on'));
     const t = e.target.closest('[data-addtag]');
     if (!t) return;
     const have = val('r-tags').split(',').map((x) => x.trim()).filter(Boolean);
@@ -386,7 +391,7 @@ async function renderEdit(id) {
     if (!val('r-name')) { $('#r-name').focus(); return toast('Give the recipe a name', true); }
     btn.disabled = true;
     const data = { name: val('r-name'), description: val('r-desc'), servings: +val('r-serv') || 1, prep_min: Math.round(+val('r-prep')) || 0, cook_min: Math.round(+val('r-cook')) || 0,
-      ingredients: val('r-ings'), steps: val('r-steps'), notes: val('r-notes'), source: val('r-source'), tags: val('r-tags').split(',') };
+      ingredients: val('r-ings'), steps: val('r-steps'), notes: val('r-notes'), source: val('r-source'), tags: [...$$('#edit [data-type].on').map((b) => b.dataset.type), ...val('r-tags').split(',')] };
     const files = [...$('#r-photos').files];
     let photoError = '';
     try {
@@ -578,7 +583,9 @@ const ACTIONS = {
   'plan-recipe': () => mealModal({ date: S.meta.today, recipe: S.recipe }),
   surprise: async () => {
     // Pick from the half you've gone longest without
-    const pool = [...S.recipes].sort(SORTS.ages[1]).slice(0, Math.max(2, Math.ceil(S.recipes.length / 2)));
+    const meals = S.recipes.filter((r) => !r.tags.some(isType) || r.tags.some((t) => same(t, 'Meal')));
+    if (!meals.length) return toast('No recipes tagged Meal to pick from', true);
+    const pool = meals.sort(SORTS.ages[1]).slice(0, Math.max(2, Math.ceil(meals.length / 2)));
     const r = pool[Math.floor(Math.random() * pool.length)];
     await post('plan', { date: S.meta.today, recipe_id: r.id, servings: S.meta.default_servings });
     toast(`${r.name} it is`);

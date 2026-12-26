@@ -141,3 +141,18 @@ def test_import_endpoint(c, monkeypatch):
 def test_website_style_ingredients(line, name, note):
     p = ing.parse(line)
     assert (p["name"], p["note"]) == (name, note)
+
+
+@pytest.mark.parametrize("category,want", [("Dinner, Main course", ["Meal"]), ("Dessert", ["Dessert"]), ("Side dish", ["Side"]),
+                                           ("Afternoon tea, Snack", ["Snack"]), ("Cakes and baking", ["Baking"]), ("", [])])
+def test_types_from_the_site(category, want):
+    assert importer.guess_types(category) == want
+
+
+def test_import_sets_type_once(c, monkeypatch):
+    recipe(c, "Pie", "", tags=["dessert"])
+
+    async def fake(url, limit):
+        return url, "text/html", page({**RECIPE, "recipeCategory": ["Dessert"], "keywords": "dessert"}).encode()
+    monkeypatch.setattr(importer, "fetch", fake)
+    assert c.post("/api/import", json={"url": "https://e.com/x"}).json()["tags"] == ["Dessert"]

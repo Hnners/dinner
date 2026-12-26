@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+- One-tap types for recipes: Meal, Dessert, Snack, Breakfast, Side, Baking and Drink. Filter by them
+  on the Recipes page. Imported recipes get theirs from the website where it says.
+- **Surprise me** no longer suggests a dessert for dinner.
+
 ## 0.2.0
 
 - Import recipes from a web link, with their photo, or by pasting the recipe's text. You check it

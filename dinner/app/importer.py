@@ -204,6 +204,17 @@ def _image(v, base):
     return ""
 
 
+_TYPES = [("Dessert", "desserts?|puddings?|sweets?"), ("Snack", "snacks?|canap[eé]s?|nibbles"), ("Breakfast", "breakfasts?|brunch"),
+          ("Side", "sides?|side dish(?:es)?|accompaniments?"), ("Baking", "baking|bakes?|cakes?|biscuits?|cookies?|breads?"),
+          ("Drink", "drinks?|cocktails?|beverages?|smoothies?"),
+          ("Meal", "mains?|main course|dinner|supper|lunch|entr[eé]es?")]
+
+
+def guess_types(category):
+    """The site's own category ('Dinner, Main course') as our ready-made tags."""
+    return [t for t, rx in _TYPES if re.search(rf"\b(?:{rx})\b", category, re.I)]
+
+
 def read_page(page, url):
     p = _Page()
     p.feed(page)
@@ -228,7 +239,8 @@ def read_page(page, url):
     return {"name": text(r.get("name")), "description": text(r.get("description"))[:600], "servings": servings(r.get("recipeYield")),
             "prep_min": prep, "cook_min": cook, "ingredients": "\n".join(_heading(x) for x in lines if x),
             "steps": "\n".join(_steps(r.get("recipeInstructions"))), "notes": "", "source": url,
-            "photo_url": _image(r.get("image"), url) or _image(p.image, url), "words": words}
+            "photo_url": _image(r.get("image"), url) or _image(p.image, url), "words": words,
+            "category": ", ".join(text(c) for c in _listed(r.get("recipeCategory")))}
 
 
 # --------------------------------------------------------------------------- pasted text

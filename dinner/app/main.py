@@ -24,7 +24,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 logging.getLogger("httpx").setLevel(logging.WARNING)
 log = logging.getLogger("dinner")
 
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 HERE = os.path.dirname(__file__)
 
 
@@ -41,6 +41,8 @@ def _assets_fingerprint():
 ASSETS = _assets_fingerprint()
 OPTIONS_PATH = os.path.join(db.DATA_DIR, "options.json")
 DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
+# Ready-made tags, offered as buttons. Stored as ordinary tags.
+TYPES = ["Meal", "Dessert", "Snack", "Breakfast", "Side", "Baking", "Drink"]
 SLOTS = ["breakfast", "lunch", "dinner", "snack"]
 SLOT_ORDER = "CASE p.slot WHEN 'breakfast' THEN 0 WHEN 'lunch' THEN 1 WHEN 'dinner' THEN 2 ELSE 3 END"
 DEFAULTS = {"week_starts": "monday", "default_servings": 2, "publish_sensors": True,
@@ -110,7 +112,7 @@ async def meta(request: Request):
             JOIN recipe_tags x ON x.tag_id = t.id ORDER BY t.name COLLATE NOCASE""")]
         n = db.row(con, "SELECT COUNT(*) AS n FROM recipes")["n"]
     today = date.today()
-    return {"version": VERSION, "user": user_of(request), "tags": tags, "recipes": n, "aisles": ing.AISLES,
+    return {"version": VERSION, "user": user_of(request), "tags": tags, "types": TYPES, "recipes": n, "aisles": ing.AISLES,
             "today": today.isoformat(), "week": week_of(today).isoformat(),
             "default_servings": options()["default_servings"]}
 
@@ -278,10 +280,11 @@ async def import_recipe(body: ImportIn):
             r = await asyncio.to_thread(importer.read_page, importer.decode(raw, kind), final)
     except importer.ImportFailed as e:
         raise HTTPException(422, str(e))
-    words = r.pop("words")
+    words, category = r.pop("words"), r.pop("category", "")
     with db.connect() as con:
         tags = [t["name"] for t in db.rows(con, "SELECT DISTINCT t.name FROM tags t JOIN recipe_tags x ON x.tag_id = t.id")]
-        r["tags"] = [t for t in tags if t.lower() in words]
+        r["tags"] = importer.guess_types(category)
+        r["tags"] += [t for t in tags if t.lower() in words and t.lower() not in {x.lower() for x in r["tags"]}]
         r["existing"] = next((x for x in db.rows(con, "SELECT id, name, source FROM recipes") if _same_page(x["source"], r["source"])), None)
     r["servings"] = r["servings"] or options()["default_servings"]
     return r
